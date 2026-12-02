@@ -2,8 +2,6 @@
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/auth.php';
 requireModuleAccess('insumos');
 
-$puedeGestionar = moduleAccessLevel('insumos') === 'gestionar';
-
 ob_start();
 ?>
 
@@ -12,17 +10,13 @@ ob_start();
 <section class="hero admin-hero">
     <div>
         <h1>Control de stock de insumos</h1>
-        <p>Stock preliminar de Workspace frente al stock oficial de SAP (lectura por la API corporativa). La conciliación es manual.</p>
+        <p>Stock actual de SAP (lectura por la API corporativa) junto a los consumos registrados en Workspace. SAP es el stock oficial: aquí nada se escribe en SAP.</p>
     </div>
     <div class="admin-hero-actions">
         <a href="/modules/insumos/" class="admin-btn admin-btn-secondary">
             <i class="bi bi-clipboard-check"></i>
             Registro de consumos
         </a>
-        <button type="button" class="admin-btn admin-btn-primary" id="btnBuscadorSap">
-            <i class="bi bi-search"></i>
-            Buscar en SAP<?= $puedeGestionar ? ' / agregar insumo' : '' ?>
-        </button>
     </div>
 </section>
 
@@ -34,44 +28,32 @@ ob_start();
             <div class="admin-filter-field">
                 <label for="sEmpresa">Empresa</label>
                 <select id="sEmpresa">
-                    <option value="">Todas</option>
                     <option value="FARET">Faret</option>
                     <option value="INNPACK">Innpack</option>
                 </select>
             </div>
             <div class="admin-filter-field">
                 <label for="sGrupo">Grupo SAP</label>
-                <select id="sGrupo">
-                    <option value="">Todos</option>
-                    <option value="INSUMOS">Insumos</option>
-                    <option value="SEMIELABORADOS">Semielaborados</option>
-                    <option value="TERMINADOS">Terminados</option>
-                    <option value="PAPELES">Papeles</option>
-                    <option value="OTRO">Otro</option>
-                </select>
+                <select id="sGrupo"><option value="">Cargando…</option></select>
             </div>
             <div class="admin-filter-field">
-                <label for="sFamilia">Familia</label>
-                <select id="sFamilia"><option value="">Todas</option></select>
+                <label for="sTexto">Código o descripción</label>
+                <input type="search" id="sTexto" placeholder="Opcional, mín. 3 caracteres" maxlength="60">
             </div>
             <div class="admin-filter-field">
-                <label for="sTexto">Producto</label>
-                <input type="search" id="sTexto" placeholder="Código o descripción" maxlength="100">
-            </div>
-            <div class="admin-filter-field">
-                <label class="admin-filter-checkbox"><input type="checkbox" id="sInactivos"> Incluir inactivos</label>
+                <label class="admin-filter-checkbox"><input type="checkbox" id="sConStock"> Solo con stock</label>
             </div>
             <div class="admin-filter-field">
                 <label>&nbsp;</label>
-                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-funnel"></i> Filtrar</button>
+                <button type="submit" class="admin-btn admin-btn-primary"><i class="bi bi-list-ul"></i> Listar</button>
             </div>
         </form>
 
         <div class="admin-row-actions" style="margin:12px 0;justify-content:space-between;flex-wrap:wrap;">
-            <span class="pr-muted" id="resumenStock"></span>
-            <button type="button" class="admin-btn admin-btn-secondary" id="btnConsultarSap">
-                <i class="bi bi-cloud-download"></i>
-                Consultar stock SAP de la lista
+            <span class="pr-muted" id="resumenStock">Elige empresa y grupo, y presiona Listar.</span>
+            <button type="button" class="admin-btn admin-btn-secondary" id="btnActualizar" disabled>
+                <i class="bi bi-arrow-clockwise"></i>
+                Actualizar stock SAP
             </button>
         </div>
 
@@ -79,14 +61,15 @@ ob_start();
             <table class="admin-table">
                 <thead>
                     <tr>
-                        <th>Empresa</th>
-                        <th>Insumo</th>
+                        <th>Código</th>
+                        <th>Descripción</th>
+                        <th>Grupo</th>
+                        <th>Unidad</th>
                         <th>Bodega</th>
-                        <th style="text-align:right;" title="Stock base vigente + ajustes">Stock inicial</th>
-                        <th style="text-align:right;" title="Consumos registrados que aún descuentan">Consumos</th>
-                        <th style="text-align:right;">Stock preliminar</th>
-                        <th style="text-align:right;">Stock SAP</th>
-                        <th style="text-align:right;" title="SAP − consumos aún no registrados en SAP − preliminar">Diferencia</th>
+                        <th style="text-align:right;" title="Stock actual en SAP (en bodega)">Stock SAP</th>
+                        <th style="text-align:right;" title="Consumos aprobados en Workspace que siguen vigentes">Consumos registrados</th>
+                        <th style="text-align:right;" title="De esos consumos, los que aún no se marcan como contabilizados en SAP">Pendientes en SAP</th>
+                        <th style="text-align:right;" title="Stock SAP − consumos pendientes en SAP">Stock preliminar</th>
                         <th></th>
                     </tr>
                 </thead>
@@ -94,17 +77,22 @@ ob_start();
             </table>
         </div>
 
+        <div class="admin-row-actions" style="margin-top:12px;justify-content:flex-end;gap:8px;" id="paginador" hidden>
+            <button type="button" class="admin-btn admin-btn-secondary" id="btnAnterior"><i class="bi bi-chevron-left"></i> Anterior</button>
+            <span class="pr-muted" id="txtPagina"></span>
+            <button type="button" class="admin-btn admin-btn-secondary" id="btnSiguiente">Siguiente <i class="bi bi-chevron-right"></i></button>
+        </div>
+
         <p class="pr-muted" style="margin-top:12px;">
-            Movimientos históricos de SAP: la API corporativa aún no los expone; se agregarán cuando exista una consulta segura.
+            Stock preliminar = stock SAP − consumos registrados que aún no están contabilizados en SAP. Los consumos marcados
+            «En SAP» en el Registro de consumos ya están descontados por SAP y no se restan de nuevo. Las capturas por aprobar
+            todavía no descuentan. Solo se listan artículos inventariables, vigentes y no bloqueados del grupo.
         </p>
     </div>
 </section>
 
-<script>
-window.INS_CONFIG = { gestionar: <?= $puedeGestionar ? 'true' : 'false' ?> };
-</script>
 <script src="/assets/js/insumos/insumos-comun.js?v=20261202"></script>
-<script src="/assets/js/insumos/insumos-stock.js?v=20261202"></script>
+<script src="/assets/js/insumos/insumos-stock.js?v=20261202b"></script>
 
 <?php
 $contenido = ob_get_clean();

@@ -1,7 +1,8 @@
 <?php
 // Control de Insumos - formulario PUBLICO de captura (QR en planta). Sin login.
 // Pagina aislada a proposito: sin sidebar, topbar ni enlaces al resto del portal. No inicia sesion PHP ni lee datos del
-// portal; el navegador solo llama a los dos endpoints publicos de Formularios.Api (catalogo activo y crear captura).
+// portal. El navegador solo llama a catalogo.php (busqueda SAP sin stock ni costos, y referencia del articulo elegido)
+// y al endpoint publico de Formularios.Api que crea la captura.
 // Toda captura queda PENDIENTE hasta que un administrador la apruebe: no descuenta stock por si sola.
 require_once $_SERVER['DOCUMENT_ROOT'] . '/config/api.php';
 
@@ -13,7 +14,7 @@ header('Cache-Control: no-store');
 header('X-Frame-Options: DENY');
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: no-referrer');
-header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src " . $apiOrigen . "; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; font-src https://cdn.jsdelivr.net; img-src 'self' data:; connect-src 'self' " . $apiOrigen . "; form-action 'none'; frame-ancestors 'none'; base-uri 'none'");
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -57,7 +58,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
 
             <div class="field">
                 <label for="buscarInsumo">Insumo *</label>
-                <input type="search" id="buscarInsumo" placeholder="Elige primero la empresa" disabled maxlength="60" enterkeyhint="search">
+                <input type="search" id="buscarInsumo" placeholder="Elige primero la empresa" disabled maxlength="40" enterkeyhint="search" autocomplete="off">
                 <select id="insumo" required disabled size="1" style="margin-top:8px;">
                     <option value="">—</option>
                 </select>
@@ -98,6 +99,6 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
     </div>
 </main>
 
-<script src="/assets/js/insumos/insumos-captura.js?v=20261202"></script>
+<script src="/assets/js/insumos/insumos-captura.js?v=20261202b"></script>
 </body>
 </html>

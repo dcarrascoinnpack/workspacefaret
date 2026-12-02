@@ -1,40 +1,14 @@
 <?php
 // Control de Insumos - lectura de SAP SOLO por apifaret (Service Layer, solo lectura), desde el servidor.
-// La API key de apifaret nunca llega al navegador. Ninguna accion escribe en SAP.
-//   GET  ?accion=buscar&empresa=&texto=&grupo=   articulos por codigo o descripcion (con o sin stock)
-//   GET  ?accion=stock&empresa=&item=            stock por bodega y ubicacion
-//   POST ?accion=agregar  {empresa,itemCode,familia}  agrega el articulo al control con los datos que dice SAP (gestionar)
+// La API key de apifaret nunca llega al navegador. Ninguna accion escribe en SAP ni crea insumos.
+//   GET ?accion=grupos&empresa=                                    grupos de articulos reales de SAP
+//   GET ?accion=listar&empresa=&grupo=&texto=&conStock=&pagina=     20 articulos del grupo con stock SAP por bodega,
+//                                                                   cruzados con los consumos registrados en Workspace
+//   GET ?accion=stock&empresa=&item=                                stock por bodega y ubicacion de un articulo
 require_once __DIR__ . '/_api.php';
 require_once $_SERVER['DOCUMENT_ROOT'] . '/services/ApiFaretClient.php';
 
-const INS_EMPRESAS = ['FARET', 'INNPACK'];
-const INS_GRUPOS = ['INSUMOS', 'SEMIELABORADOS', 'TERMINADOS', 'PAPELES', 'OTRO'];
-
-function insJson($datos, int $status = 200): void
-{
-    http_response_code($status);
-    header('Content-Type: application/json; charset=utf-8');
-    header('Cache-Control: no-store');
-    header('X-Content-Type-Options: nosniff');
-    echo json_encode($datos, JSON_UNESCAPED_UNICODE);
-    exit;
-}
-
-/** Mismo criterio que InsumosService.GrupoTipo (los codigos de grupo SAP difieren entre empresas). */
-function insGrupoTipo(?string $nombre): string
-{
-    $n = strtoupper(trim(strtr((string) $nombre, ['á' => 'a', 'é' => 'e', 'í' => 'i', 'ó' => 'o', 'ú' => 'u', 'Á' => 'A', 'É' => 'E', 'Í' => 'I', 'Ó' => 'O', 'Ú' => 'U'])));
-    return in_array($n, ['INSUMOS', 'SEMIELABORADOS', 'TERMINADOS', 'PAPELES'], true) ? $n : 'OTRO';
-}
-
-function insEmpresa(?string $valor): string
-{
-    $e = strtoupper(trim((string) $valor));
-    if (!in_array($e, INS_EMPRESAS, true)) {
-        insFallar(400, 'Empresa no válida.');
-    }
-    return $e;
-}
+const INS_POR_PAGINA = 20;
 
 function insItemCode(?string $valor): string
 {
@@ -52,48 +26,118 @@ function insSapError(array $respuesta): void
 
 $accion = $_GET['accion'] ?? '';
 $metodo = $_SERVER['REQUEST_METHOD'] ?? 'GET';
+if ($metodo !== 'GET') {
+    insFallar(405, 'Método no permitido.');
+}
 
-if ($accion === 'buscar' && $metodo === 'GET') {
+if ($accion === 'grupos') {
     insExigirSesion(false);
     $empresa = insEmpresa($_GET['empresa'] ?? '');
-    $texto = trim((string) ($_GET['texto'] ?? ''));
-    $grupo = strtoupper(trim((string) ($_GET['grupo'] ?? '')));
-    if (mb_strlen($texto) < 2 || mb_strlen($texto) > 60) {
-        insFallar(400, 'Escribe al menos 2 caracteres.');
-    }
-    if ($grupo !== '' && !in_array($grupo, INS_GRUPOS, true)) {
-        insFallar(400, 'Grupo no válido.');
-    }
-
-    $r = ApiFaretClient::get('articulos/buscar?texto=' . rawurlencode($texto) . '&pagina=1&porPagina=100', $empresa);
+    $r = ApiFaretClient::get('articulos/grupos', $empresa);
     if (!$r['ok']) {
         insSapError($r);
     }
+    $grupos = [];
+    foreach (($r['data']['data'] ?? []) as $g) {
+        $grupos[] = ['codigo' => (string) ($g['codigo'] ?? ''), 'nombre' => (string) ($g['nombre'] ?? '')];
+    }
+    insJson(['grupos' => $grupos]);
+}
+
+if ($accion === 'listar') {
+    [$usuario, $nivel] = insExigirSesion(false);
+    $empresa = insEmpresa($_GET['empresa'] ?? '');
+    $grupo = trim((string) ($_GET['grupo'] ?? ''));
+    $texto = trim((string) ($_GET['texto'] ?? ''));
+    $pagina = (int) ($_GET['pagina'] ?? 1);
+    $conStock = ($_GET['conStock'] ?? '') === '1';
+    if (!preg_match('#^[1-9][0-9]{0,4}$#', $grupo)) {
+        insFallar(400, 'Selecciona un grupo.');
+    }
+    if ($texto !== '' && (mb_strlen($texto) < 3 || mb_strlen($texto) > 60)) {
+        insFallar(400, 'La búsqueda debe tener entre 3 y 60 caracteres.');
+    }
+    if ($pagina < 1 || $pagina > 40) {
+        insFallar(400, 'Página fuera de rango: acota la búsqueda.');
+    }
+
+    $consulta = 'articulos/por-grupo?grupo=' . $grupo . '&pagina=' . $pagina . '&porPagina=' . INS_POR_PAGINA
+        . ($texto !== '' ? '&texto=' . rawurlencode($texto) : '') . ($conStock ? '&conStock=true' : '');
+    $r = ApiFaretClient::get($consulta, $empresa);
+    if (!$r['ok']) {
+        insSapError($r);
+    }
+    $consultadoEn = date('c');
+    $articulos = $r['data']['data'] ?? [];
+
+    // Consumos registrados en Workspace para los articulos de esta pagina (una llamada firmada, solo lectura).
+    $consumos = [];
+    $codigos = array_values(array_filter(array_map(fn($a) => (string) ($a['itemCode'] ?? ''), $articulos),
+        fn($c) => preg_match('#^[A-Za-z0-9_\-./]{1,50}$#', $c) === 1));
+    if ($codigos) {
+        $q = http_build_query(['empresa' => $empresa, 'codigos' => implode(',', $codigos)], '', '&', PHP_QUERY_RFC3986);
+        $res = insLlamarApi('GET', 'insumos/resumen', $q, '', (string) $usuario['username'], $nivel);
+        if ($res['status'] !== 200) {
+            insFallar(502, 'No se pudieron leer los consumos registrados en Workspace.');
+        }
+        foreach ((json_decode($res['cuerpo'], true) ?: []) as $c) {
+            $consumos[strtoupper((string) $c['itemCode'])] = $c;
+        }
+    }
 
     $items = [];
-    foreach (($r['data']['data'] ?? []) as $a) {
-        $tipo = insGrupoTipo($a['grupoNombre'] ?? null);
-        if ($grupo !== '' && $tipo !== $grupo) {
-            continue;
+    foreach ($articulos as $a) {
+        $codigo = (string) ($a['itemCode'] ?? '');
+        $c = $consumos[strtoupper($codigo)] ?? null;
+        $sinCantidades = !is_array($a['porAlmacen'] ?? null);
+
+        // Una fila por bodega con stock o consumos: preliminar = stock SAP - consumos aun no contabilizados en SAP.
+        $bodegas = [];
+        foreach (($a['porAlmacen'] ?? []) as $b) {
+            $fisico = (float) ($b['fisico'] ?? 0);
+            $comprometido = (float) ($b['comprometido'] ?? 0);
+            if ($fisico == 0 && $comprometido == 0) {
+                continue;
+            }
+            $bodegas[(string) $b['almacen']] = ['bodega' => (string) $b['almacen'], 'stockSap' => $fisico, 'comprometido' => $comprometido,
+                'registrados' => 0.0, 'pendientesSap' => 0.0];
         }
+        foreach (($c['bodegas'] ?? []) as $b) {
+            $k = (string) $b['bodega'];
+            $bodegas[$k] ??= ['bodega' => $k, 'stockSap' => 0.0, 'comprometido' => 0.0, 'registrados' => 0.0, 'pendientesSap' => 0.0];
+            $bodegas[$k]['registrados'] = (float) $b['registrados'];
+            $bodegas[$k]['pendientesSap'] = (float) $b['pendientesSap'];
+        }
+        ksort($bodegas, SORT_NATURAL);
+        foreach ($bodegas as &$b) {
+            $b['preliminar'] = $sinCantidades ? null : round($b['stockSap'] - $b['pendientesSap'], 6);
+        }
+        unset($b);
+
         $items[] = [
-            'itemCode' => (string) ($a['itemCode'] ?? ''),
+            'itemCode' => $codigo,
             'itemName' => (string) ($a['itemName'] ?? ''),
-            'grupoCodigo' => $a['grupoCodigo'] ?? null,
-            'grupoNombre' => $a['grupoNombre'] ?? null,
-            'grupoTipo' => $tipo,
-            'unidad' => $a['unidad'] ?? null,
-            'vigente' => (bool) ($a['vigente'] ?? true),
+            'unidad' => (string) ($a['unidad'] ?? ''),
+            'grupoCodigo' => (string) ($a['grupoCodigo'] ?? ''),
+            'sinCantidades' => $sinCantidades,
+            'bodegas' => array_values($bodegas),
+            'capturasPorAprobar' => (int) ($c['capturasPorAprobar'] ?? 0),
+            'cantidadPorAprobar' => (float) ($c['cantidadPorAprobar'] ?? 0),
+            'ultimoConsumo' => $c['ultimoConsumo'] ?? null,
+            'insumoId' => $c['insumoId'] ?? null,
         ];
     }
+
     insJson([
         'items' => $items,
+        'pagina' => $pagina,
+        'porPagina' => INS_POR_PAGINA,
         'hayMas' => (bool) ($r['data']['paginacion']['hayMas'] ?? false),
-        'totalDisponible' => (int) ($r['data']['paginacion']['totalDisponible'] ?? count($items)),
+        'consultadoEn' => $consultadoEn,
     ]);
 }
 
-if ($accion === 'stock' && $metodo === 'GET') {
+if ($accion === 'stock') {
     insExigirSesion(false);
     $empresa = insEmpresa($_GET['empresa'] ?? '');
     $item = insItemCode($_GET['item'] ?? '');
@@ -131,47 +175,6 @@ if ($accion === 'stock' && $metodo === 'GET') {
         'ubicaciones' => $ubicaciones,
         'consultadoEn' => date('c'),
     ]);
-}
-
-if ($accion === 'agregar' && $metodo === 'POST') {
-    [$usuario, $nivel] = insExigirSesion(true);
-    insExigirMismoOrigen();
-
-    $entrada = json_decode((string) file_get_contents('php://input', false, null, 0, 4096), true);
-    if (!is_array($entrada)) {
-        insFallar(400, 'Solicitud no válida.');
-    }
-    $empresa = insEmpresa($entrada['empresa'] ?? '');
-    $item = insItemCode($entrada['itemCode'] ?? '');
-    $familia = trim((string) ($entrada['familia'] ?? ''));
-    if (mb_strlen($familia) > 100) {
-        insFallar(400, 'La familia es demasiado larga.');
-    }
-
-    // Los datos del articulo salen de SAP, no del navegador.
-    $r = ApiFaretClient::get('articulos/' . rawurlencode($item), $empresa);
-    if (!$r['ok']) {
-        if (($r['status'] ?? 0) === 404) {
-            insFallar(404, 'El artículo no existe en SAP para esa empresa.');
-        }
-        insSapError($r);
-    }
-    $a = $r['data']['data'][0] ?? null;
-    if ($a === null || ($a['itemCode'] ?? '') !== $item) {
-        insFallar(404, 'El artículo no existe en SAP para esa empresa.');
-    }
-
-    $cuerpo = json_encode([
-        'empresa' => $empresa,
-        'itemCode' => $item,
-        'descripcion' => (string) ($a['itemName'] ?? ''),
-        'grupoNombre' => $a['grupoNombre'] ?? null,
-        'grupoCodigo' => is_numeric($a['grupoCodigo'] ?? null) ? (int) $a['grupoCodigo'] : null,
-        'familia' => $familia !== '' ? $familia : null,
-        'unidad' => $a['unidad'] ?? null,
-    ], JSON_UNESCAPED_UNICODE);
-
-    insResponder(insLlamarApi('POST', 'insumos', '', $cuerpo, (string) $usuario['username'], $nivel));
 }
 
 insFallar(404, 'No encontrado.');
