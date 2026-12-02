@@ -190,6 +190,13 @@ The portal now has a real login system, built to mirror the pattern already runn
 
 ## Security notes specific to this repo
 
+- **REGLA PERMANENTE — Control de Insumos es solo un doble control previo a SAP (owner's decision, audited and approved 2026-12-02):**
+  - Registering, approving, editing, rejecting, annulling or reconciling consumos only writes to `formularios_db` (`ins_*` tables, through `Formularios.Api` as `formularios_api_sql`).
+  - Nothing in the module may create salidas, documents, ajustes or movements in SAP.
+  - Every SAP access is a read through apifaret (Service Layer GET), server-side only. No direct SQL to SAP from Workspace.
+  - "En SAP" (`contabilizada_sap`) is only an internal Workspace flag. The real posting stays a manual, separate procedure in SAP Business One.
+  - Any change that would write to SAP (a Service Layer POST/PATCH/DELETE, an apifaret write route, an `AutoProvision=true` setting, a linked server, etc.) is out of scope and must not be built or proposed as part of this module without the owner's explicit new decision.
+
 - `services/ApiClient.php` sets `CURLOPT_SSL_VERIFYPEER` / `CURLOPT_SSL_VERIFYHOST` to `false` — be aware of this when debugging TLS-related API issues; don't silently "fix" it as a drive-by change without flagging it, since it affects all outbound API calls.
 - API base URLs in `config/api.php` are public API hosts, not secrets, but no credentials should ever be added to that file directly per the project's own README guidance — use environment-excluded config for anything sensitive.
 - User-supplied output is escaped with `htmlspecialchars()` throughout existing pages — keep doing this for any new dynamic output.
