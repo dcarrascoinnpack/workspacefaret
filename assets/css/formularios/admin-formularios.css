@@ -3378,3 +3378,35 @@
     border-color: #cbd5e1;
     color: #0f172a;
 }
+
+/* ===== Control de Insumos (modales): campos de texto/fecha con el mismo estilo que select/textarea ===== */
+.admin-change-state input[type="text"],
+.admin-change-state input[type="date"],
+.admin-change-state input:not([type]) {
+    width: 100%;
+    border-radius: 14px;
+    border: 1px solid rgba(148, 163, 184, .24);
+    background: rgba(15, 23, 42, .78);
+    color: #fff;
+    padding: 12px 14px;
+    outline: none;
+    font: inherit;
+}
+
+.admin-change-state input[type="date"] {
+    color-scheme: dark;
+}
+
+.admin-change-state > small {
+    display: block;
+    margin: -4px 0 4px;
+}
+
+[data-theme="light"] .admin-change-state input[type="text"],
+[data-theme="light"] .admin-change-state input[type="date"],
+[data-theme="light"] .admin-change-state input:not([type]) {
+    background: #ffffff;
+    border-color: #cbd5e1;
+    color: #0f172a;
+    color-scheme: light;
+}

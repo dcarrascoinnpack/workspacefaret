@@ -1,0 +1,25 @@
+<?php
+
+return [
+    'planificacion' => ['label' => 'Planificación', 'icono' => 'bi-rulers'],
+    'control_moldes' => ['label' => 'Control de Moldes', 'icono' => 'bi-diagram-3'],
+    'stock_moldes' => ['label' => 'Stock de Moldes', 'icono' => 'bi-archive'],
+    'logistica' => ['label' => 'Logística', 'icono' => 'bi-truck'],
+    'insumos' => ['label' => 'Control de Insumos', 'icono' => 'bi-box-seam'],
+    'desarrollo' => ['label' => 'Desarrollo', 'icono' => 'bi-palette-fill'],
+    'pilas_cartulina' => ['label' => 'Pilas Cartulina Dimensionado', 'icono' => 'bi-layers-fill'],
+    'prevencion_riesgos' => ['label' => 'Prevención de Riesgos', 'icono' => 'bi-shield-check'],
+    'desgaje' => ['label' => 'Desgaje', 'icono' => 'bi-scissors'],
+    'rrhh' => ['label' => 'RRHH', 'icono' => 'bi-people-fill'],
+    'datos' => ['label' => 'Centro de Control', 'icono' => 'bi-database-fill'],
+    'mejora_continua' => ['label' => 'Mejora Continua', 'icono' => 'bi-clipboard-check-fill'],
+    'exportaciones' => ['label' => 'Exportaciones', 'icono' => 'bi-file-earmark-spreadsheet-fill'],
+    'reportes' => ['label' => 'Reportes', 'icono' => 'bi-bar-chart-fill'],
+    'documentacion' => ['label' => 'Documentación Técnica', 'icono' => 'bi-journal-text'],
+    'portal_sap' => ['label' => 'Portal SAP', 'icono' => 'bi-diagram-2'],
+    'portal_sap_ventas' => ['label' => 'Portal SAP - Ventas', 'icono' => 'bi-graph-up'],
+    'portal_sap_compras' => ['label' => 'Portal SAP - Compras', 'icono' => 'bi-cart'],
+    'portal_sap_logistica' => ['label' => 'Portal SAP - Logística', 'icono' => 'bi-truck'],
+    'portal_sap_calidad' => ['label' => 'Portal SAP - Calidad', 'icono' => 'bi-patch-check'],
+    'portal_sap_precios' => ['label' => 'Portal SAP - Precios', 'icono' => 'bi-tag'],
+];

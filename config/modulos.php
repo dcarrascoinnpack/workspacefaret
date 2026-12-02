@@ -5,6 +5,7 @@ return [
     'control_moldes' => ['label' => 'Control de Moldes', 'icono' => 'bi-diagram-3'],
     'stock_moldes' => ['label' => 'Stock de Moldes', 'icono' => 'bi-archive'],
     'logistica' => ['label' => 'Logística', 'icono' => 'bi-truck'],
+    'insumos' => ['label' => 'Control de Insumos', 'icono' => 'bi-box-seam'],
     'desarrollo' => ['label' => 'Desarrollo', 'icono' => 'bi-palette-fill'],
     'pilas_cartulina' => ['label' => 'Pilas Cartulina Dimensionado', 'icono' => 'bi-layers-fill'],
     'prevencion_riesgos' => ['label' => 'Prevención de Riesgos', 'icono' => 'bi-shield-check'],

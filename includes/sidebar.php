@@ -148,6 +148,23 @@
                 </div>
             <?php endif; ?>
 
+            <?php if (hasModuleAccess('insumos')): ?>
+                <a href="/modules/insumos/">
+                    <i class="bi bi-box-seam"></i>
+                    Control de Insumos
+                </a>
+                <div class="menu-submenu">
+                    <a href="/modules/insumos/">
+                        <i class="bi bi-clipboard-check"></i>
+                        Registro de consumos
+                    </a>
+                    <a href="/modules/insumos/stock/">
+                        <i class="bi bi-boxes"></i>
+                        Control de stock
+                    </a>
+                </div>
+            <?php endif; ?>
+
             <?php if (hasModuleAccess('desarrollo')): ?>
                 <a href="/modules/formularios/desarrollo/">
                     <i class="bi bi-palette-fill"></i>
