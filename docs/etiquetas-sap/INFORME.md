@@ -1,6 +1,6 @@
 # Etiquetas SAP — informe de desarrollo (2026-12-03)
 
-Estado: **desarrollado, probado y listo para publicar. NO publicado.** Falta la validación física de la impresión en la Zebra.
+Estado: **PUBLICADO en producción el 2026-12-03** (API .161 a las 14:42, web .70 a las 14:43). Ver «Publicación en producción» al final.
 
 **Actualización 2026-12-03 (tamaño Zebra confirmado por el usuario).** La etiqueta mide 145 × 168 mm, vertical (0°), en etiquetas con espacios. Ese es ahora el tamaño predeterminado, en lugar de Carta. Ver la sección «Formato Zebra 145 × 168 mm».
 
@@ -100,7 +100,7 @@ Navegador ──> modules/etiquetas/buscar.php ──(X-Api-Key, solo servidor)�
 
 Muestras para la revisión: `docs/etiquetas-sap/muestras/`. Están los PDF Zebra 145 × 168 mm de FARET e INNPACK para imprimir directo, el PDF Carta, capturas de pantalla y la superposición con el original.
 
-## Publicación (NO ejecutada; requiere autorización expresa)
+## Paquetes de publicación
 
 **Orden: primero la API, después la web.** Si se publica solo la web, el módulo existe pero la búsqueda muestra un error.
 
@@ -152,7 +152,35 @@ En la primera impresión en la Zebra **se perdió una parte del lado izquierdo**
 - Un navegador que ya guardó otro ajuste lo conserva; basta con pulsar «Restablecer» una vez.
 - Las muestras `Zebra_145x168_*` se regeneraron con este ajuste. Verificado: medidas exactas, texto y QR entre 13,4 y 141,5 mm, sin recortes, y QR leído a 203 dpi en todas.
 
-## Pendiente antes de publicar
+## Publicación en producción (2026-12-03)
 
-- Una última impresión física de `muestras/Zebra_145x168_*.pdf` para confirmar el resultado sin las marcas.
-- Autorización expresa para desplegar: API .161 primero y después web .70.
+Autorizada por el usuario, con la prueba física aprobada (muestra de 10 mm = configuración definitiva 145 × 168 mm, 13 / 3 / 0, sin marcas).
+
+| Paso | Hora | Quién | Resultado |
+|---|---|---|---|
+| Revisión previa | 14:38 | Claude (solo lectura) | API dll `390a0978…`, config sin `etiquetas:read`, ancla única; web: 3 archivos = `8a39d35`, 6 nuevos ausentes, `API_APIFARET_KEY` presente. Línea base de consultas reales: todas 200. |
+| API .161 | 14:42 | TI, con `desplegar_apifaret_161.ps1` (el clasificador de Claude Code bloqueó el cambio remoto) | dll `a0866d99…`, pdb/xml/deps.json iguales al manifiesto; 1 línea `etiquetas:read` (FARET, INNPACK) en Workspace; JSON válido; fuera de línea ~5 s. |
+| Web .70 | 14:43 | Claude (copia SMB, mismo procedimiento que `desplegar_web_70.ps1`) | 9/9 archivos verificados por hash; copia en < 1 s, sin reinicio. |
+
+**Respaldos (verificados con SHA256):**
+- API: `\\192.168.1.161\C$\API WEB\api\apifaret_backup_deploy_etiquetas_20261203_144232` (dll, pdb, xml, deps.json, appsettings.Production.json).
+- Web: `\\192.168.1.70\C$\Paginas Web\_backup_deploy_etiquetas_20261203_144353` (3 modificados + `nuevos.txt`).
+
+**Reversión** (orden: web → API):
+- `desplegar_web_70.ps1 -Accion Revertir -Respaldo "\\192.168.1.70\C$\Paginas Web\_backup_deploy_etiquetas_20261203_144353"`
+- `desplegar_apifaret_161.ps1 -Accion Revertir -Respaldo "\\192.168.1.161\C$\API WEB\api\apifaret_backup_deploy_etiquetas_20261203_144232"`
+
+**Pruebas en producción (solo lectura, sin escrituras en SAP ni en SQL):**
+- Endpoint con la clave de Workspace: pre-ingreso 5677 → 21 líneas (INNPACK), lote S792010468 → 1, pre-ingreso 5781 → 30 (FARET), 999999 → 0. Sin clave o con clave inválida → 401.
+- Auditoría: `scope=etiquetas:read`, `would_allow` para FARET e INNPACK (Workspace está en modo Shadow).
+- Regresión con la misma clave: health, artículos/grupos, por-grupo, almacenes, bandeja de NV, recepción de bobinas (la usa QCC Desktop) y antigüedad: todas 200, tiempos iguales a la línea base.
+- Web: `/modules/etiquetas/` y `buscar.php` sin sesión → 302 a login; JS, QR y CSS → 200 y servidos idénticos al paquete; Operación, Insumos, Portal SAP, captura pública y formularios públicos sin cambios.
+- Pantalla con los JS servidos por producción y los datos reales de la API: predeterminado Zebra 13 / 3 / 0 sin marcas; búsqueda por lote y por pre-ingreso, vista previa, PDF de 1, 21 y 30 etiquetas, aviso de pre-ingreso inexistente; sin errores de consola.
+- PDF: 145,0 × 168,0 mm, una página por etiqueta, contenido entre 13,4 y 141,5 mm, `PrintScaling=None`, QR leído a 203 dpi en todas las páginas revisadas.
+
+## Pendientes
+
+- `admin_ti` asigna «Etiquetas SAP» a los usuarios que correspondan (hasta entonces solo `admin_ti` lo ve).
+- Primera búsqueda con sesión real e impresión en la Zebra desde producción.
+- Revisar en el registro de auditoría de apifaret el tráfico de QualityControlWeb, QualityControlDesktop, ConsumoPapel y Mantenimiento posterior a las 14:42 (en los primeros minutos tras publicar no hubo tráfico suyo).
+- Push a GitHub cuando se autorice.

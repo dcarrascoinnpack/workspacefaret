@@ -110,9 +110,9 @@ Pages check `$respuesta['ok']` and render an inline error card on failure — al
     - The public form remembers empresa/operador and the last 5 insumos in `localStorage`. "Registrar otro" keeps NP.
     - Any edit PUT must always send `np`: an omitted `np` clears it.
     - No "(opcional)" texts in this module's UI (user decision).
-- `modules/etiquetas/` — **Etiquetas SAP**, built 2026-12-03, **NOT deployed yet**: waiting for the user's physical test print on the Zebra. Status, tests, packages and rollback are in `docs/etiquetas-sap/INFORME.md`.
+- `modules/etiquetas/` — **Etiquetas SAP**, built and **deployed 2026-12-03** (API .161 run by TI with the package script, web .70 by Claude; backups, tests and rollback in `docs/etiquetas-sap/INFORME.md`). Only `admin_ti` sees it until the module is granted per user.
   - **What it does:** reprints SAP "Etiqueta Lote" labels (pre-ingreso de lotes, UDO `Pre_Ing_Lotes`) by lote or pre-ingreso number. Module key `etiquetas_sap`.
-  - **Read-only, server-side:** `buscar.php` is a server-side JSON proxy (`ApiFaretClient`, key never in the browser) to apifaret `GET etiquetas/pre-ingreso?numero=|lote=` (scope `etiquetas:read`, FARET+INNPACK; apifaret branch `feature/etiquetas-sobre-ff3ea78`, commit `2ef53df`, not merged/pushed). It returns only the 15 printed fields. No SAP writes, no local tables.
+  - **Read-only, server-side:** `buscar.php` is a server-side JSON proxy (`ApiFaretClient`, key never in the browser) to apifaret `GET etiquetas/pre-ingreso?numero=|lote=` (scope `etiquetas:read`, FARET+INNPACK; apifaret branch `feature/etiquetas-sobre-ff3ea78`, commit `2ef53df`, in production as dll `a0866d99…`, not merged/pushed). It returns only the 15 printed fields. No SAP writes, no local tables.
   - **Label rendering:** `assets/js/etiquetas/etiqueta-lote.js` holds the only layout, drawn to both canvas (preview) and jsPDF (print). Coordinates in pt are copied from `docs/Etiqueta Lote.pdf`, so letter size = identical to SAP; other sizes scale the content.
   - **QR:** encodes only the lote, via vendored `assets/vendor/qrcode-generator/` (MIT, no CDN).
   - **Label fields:** OC prefix = first 2 letters of the empresa + `-OC` (`FA-OC`/`IN-OC`, user decision). Quantity = original `U_Cantidad`, not current stock.
