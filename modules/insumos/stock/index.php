@@ -51,10 +51,21 @@ ob_start();
 
         <div class="admin-row-actions" style="margin:12px 0;justify-content:space-between;flex-wrap:wrap;">
             <span class="pr-muted" id="resumenStock">Elige empresa y grupo, y presiona Listar.</span>
-            <button type="button" class="admin-btn admin-btn-secondary" id="btnActualizar" disabled>
-                <i class="bi bi-arrow-clockwise"></i>
-                Actualizar stock SAP
-            </button>
+            <div class="admin-row-actions" id="exportarInsumos" data-vista="stock" data-usuario="<?= htmlspecialchars((string) (currentUser()['nombre'] ?? '')) ?>" style="gap:8px;flex-wrap:wrap;">
+                <span class="pr-muted" id="estadoExportar" aria-live="polite"></span>
+                <button type="button" class="admin-btn admin-btn-secondary" data-exportar="xlsx" title="Exporta todos los artículos del grupo con los filtros del formulario">
+                    <i class="bi bi-file-earmark-excel"></i>
+                    Excel
+                </button>
+                <button type="button" class="admin-btn admin-btn-secondary" data-exportar="pdf" title="Informe PDF de todos los artículos del grupo con los filtros del formulario">
+                    <i class="bi bi-file-earmark-pdf"></i>
+                    PDF
+                </button>
+                <button type="button" class="admin-btn admin-btn-secondary" id="btnActualizar" disabled>
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Actualizar stock SAP
+                </button>
+            </div>
         </div>
 
         <div class="admin-table-wrap">
@@ -93,6 +104,7 @@ ob_start();
 
 <script src="/assets/js/insumos/insumos-comun.js?v=20261202"></script>
 <script src="/assets/js/insumos/insumos-stock.js?v=20261202b"></script>
+<script src="/assets/js/insumos/insumos-exportar.js?v=20261203"></script>
 
 <?php
 $contenido = ob_get_clean();

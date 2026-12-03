@@ -76,6 +76,18 @@ ob_start();
             </div>
         </form>
 
+        <div class="admin-row-actions" id="exportarInsumos" data-vista="consumos" data-usuario="<?= htmlspecialchars((string) (currentUser()['nombre'] ?? '')) ?>" style="margin-top:12px;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+            <span class="pr-muted" id="estadoExportar" aria-live="polite"></span>
+            <button type="button" class="admin-btn admin-btn-secondary" data-exportar="xlsx" title="Exporta la pestaña activa con los filtros del formulario (todas las páginas)">
+                <i class="bi bi-file-earmark-excel"></i>
+                Excel
+            </button>
+            <button type="button" class="admin-btn admin-btn-secondary" data-exportar="pdf" title="Informe PDF de la pestaña activa con los filtros del formulario (todas las páginas)">
+                <i class="bi bi-file-earmark-pdf"></i>
+                PDF
+            </button>
+        </div>
+
         <div class="admin-table-wrap" style="margin-top:16px;">
             <table class="admin-table">
                 <thead id="theadConsumos"></thead>
@@ -92,6 +104,7 @@ window.INS_CONFIG = { gestionar: <?= $puedeGestionar ? 'true' : 'false' ?> };
 </script>
 <script src="/assets/js/insumos/insumos-comun.js?v=20261202"></script>
 <script src="/assets/js/insumos/insumos-consumos.js?v=20261202"></script>
+<script src="/assets/js/insumos/insumos-exportar.js?v=20261203"></script>
 
 <?php
 $contenido = ob_get_clean();
