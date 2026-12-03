@@ -10,7 +10,16 @@
 
     function leer() { try { return localStorage.getItem(clave); } catch (e) { return null; } }
     function marcarVisto() { try { localStorage.setItem(clave, datos.id); } catch (e) { /* sin almacenamiento: se mostrará de nuevo */ } }
-    if (leer() === datos.id) return;
+
+    // Se abre solo la primera vez por versión; después queda disponible desde «Novedades y recorrido»
+    // (botón del inicio o /modules/operacion/?novedades=1 desde la barra superior).
+    var pedido = /[?&]novedades=1/.test(location.search);
+    var boton = document.getElementById('wsVerNovedades');
+    if (boton) { boton.hidden = false; boton.addEventListener('click', abrir); }
+    if (pedido || leer() !== datos.id) abrir();
+
+    function abrir() {
+    if (document.querySelector('.nov-overlay')) return;
 
     function el(tag, clase, texto) {
         var n = document.createElement(tag);
@@ -66,6 +75,14 @@
     var next = el('button', 'nov-btn primario', 'Siguiente');
     prev.type = next.type = 'button';
     nav.appendChild(prev);
+    // Recorrido guiado: solo si hay pasos para este usuario (llegan filtrados por permiso desde PHP).
+    var hayRecorrido = !!(window.wsRecorrido && datos.recorrido && datos.recorrido.length);
+    if (hayRecorrido) {
+        var tour = el('button', 'nov-btn', 'Ver recorrido');
+        tour.type = 'button';
+        tour.addEventListener('click', function () { cerrar(); window.wsRecorrido(datos.recorrido); });
+        nav.appendChild(tour);
+    }
     nav.appendChild(next);
     foot.appendChild(dotsBox);
     foot.appendChild(nav);
@@ -108,4 +125,5 @@
     document.body.appendChild(overlay);
     ir(0);
     next.focus();
+    }
 })();

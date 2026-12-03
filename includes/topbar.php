@@ -26,6 +26,9 @@ if ($usuarioActual) {
         </button>
 
         <?php if ($usuarioActual): ?>
+            <a href="/modules/operacion/?novedades=1" class="theme-toggle" title="Novedades y recorrido guiado" aria-label="Novedades y recorrido guiado">
+                <i class="bi bi-stars"></i>
+            </a>
             <a href="/modules/perfil/" class="topbar-usuario" title="Mi perfil">
                 <span class="topbar-avatar"><?= htmlspecialchars($topbarIniciales) ?></span>
                 <span><?= htmlspecialchars($usuarioActual['nombre']) ?><small><?= htmlspecialchars($topbarRol) ?></small></span>

@@ -6,27 +6,40 @@
  * Al publicar una actualización: cambiar 'id' (p. ej. la fecha) y revisar 'slides' (máximo 3 ventanas).
  * Cada punto puede llevar 'modulo' (clave de config/modulos.php): solo lo ve quien tenga acceso a ese módulo.
  * Sin 'modulo' lo ve todo usuario autenticado. Una ventana sin puntos visibles no se muestra.
+ * 'recorrido': pasos del recorrido guiado (assets/js/recorrido.js); ver más abajo.
  * Para volver a verlo en pruebas: localStorage.removeItem('ws_novedades_visto_<idUsuario>') desde la consola.
  */
 
 return [
-    'id' => '2026-11-26',
+    'id' => '2026-12-10',
     'slides' => [
         [
-            'titulo' => 'Estructural: foto obligatoria en Perfil',
-            'icono' => 'bi-camera-fill',
+            'titulo' => 'Workspace tiene un nuevo aspecto',
+            'icono' => 'bi-stars',
             'puntos' => [
-                ['modulo' => 'desarrollo', 't' => 'El formulario de solicitud estructural pregunta ahora si es una solicitud de Perfil.'],
-                ['modulo' => 'desarrollo', 't' => 'Si la respuesta es Sí, se debe adjuntar al menos una fotografía (JPG, PNG, WEBP, GIF o BMP). Un PDF o documento no la reemplaza.'],
+                ['t' => 'Tu inicio ahora se adapta a tus módulos: verás solo los indicadores, aplicaciones y acciones de tus áreas.'],
+                ['t' => 'Menú lateral, barra superior y pantallas con un diseño más limpio. Puedes elegir tema claro u oscuro con el botón de la barra.'],
+                ['t' => 'Nada cambia en la forma de trabajar: los formularios, estados y colores de cada módulo siguen igual.'],
             ],
         ],
         [
-            'titulo' => 'Estructural: responsables y reapertura',
-            'icono' => 'bi-people-fill',
+            'titulo' => 'Etiquetas SAP',
+            'icono' => 'bi-qr-code',
             'puntos' => [
-                ['modulo' => 'desarrollo', 't' => 'Cada solicitud puede registrar Asignador de plano y Desarrollador estructural. Ambos se ven en el detalle, el listado, el Excel y el PDF.'],
-                ['modulo' => 'desarrollo', 't' => 'Al reabrir una solicitud estructural queda En Proceso, con el mismo código, adjuntos e historial. Desarrollo Gráfico no cambia.'],
+                ['modulo' => 'etiquetas_sap', 't' => 'Nuevo módulo para reimprimir etiquetas de lote: busca por lote o por pre-ingreso y genera el PDF para la Zebra.'],
+                ['modulo' => 'etiquetas_sap', 't' => 'El código QR de la etiqueta contiene el lote; puedes escanearlo para volver a buscarla.'],
             ],
         ],
+    ],
+    // Recorrido guiado (botón «Ver recorrido» del aviso). Cada paso apunta a un elemento de la página de inicio;
+    // si el elemento no existe para el usuario (por permisos), el paso se omite. 'modulo' es opcional.
+    'recorrido' => [
+        ['selector' => '[data-recorrido="indicadores"]', 'titulo' => 'Lo que requiere tu atención', 't' => 'Indicadores de tus módulos. Cada tarjeta abre el listado correspondiente.'],
+        ['selector' => '[data-recorrido="apps"]', 'titulo' => 'Tus aplicaciones', 't' => 'Todas tus herramientas en un solo lugar. Son las mismas del menú lateral.'],
+        ['selector' => '[data-recorrido="acciones"]', 'titulo' => 'Acciones frecuentes', 't' => 'Atajos a las tareas más usadas de tus módulos.'],
+        ['selector' => '[data-recorrido="resumen"]', 'titulo' => 'Resumen de tus módulos', 't' => 'Gráficos y totales de las áreas a las que tienes acceso.'],
+        ['selector' => '[data-recorrido="comunicados"]', 'titulo' => 'Comunicaciones', 't' => 'Avisos publicados por administración para ti o para toda la empresa.'],
+        ['selector' => '#sidebarToggle', 'titulo' => 'Menú lateral', 't' => 'Con este botón puedes plegar el menú para ganar espacio, o abrirlo en el teléfono.'],
+        ['selector' => '[data-recorrido="tema"]', 'titulo' => 'Tema claro u oscuro', 't' => 'Elige el que prefieras. Queda guardado en este equipo.'],
     ],
 ];

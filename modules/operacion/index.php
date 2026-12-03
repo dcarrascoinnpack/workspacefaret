@@ -413,13 +413,20 @@ if (is_array($configNovedades) && !empty($configNovedades['id'])) {
         }
     }
     if ($slidesVisibles) {
-        $novedadesVersion = ['id' => (string) $configNovedades['id'], 'userId' => (int) ($usuario['id'] ?? 0), 'slides' => $slidesVisibles];
+        $pasosRecorrido = [];
+        foreach ($configNovedades['recorrido'] ?? [] as $paso) {
+            if (empty($paso['modulo']) || hasModuleAccess($paso['modulo'])) {
+                $pasosRecorrido[] = ['selector' => (string) $paso['selector'], 'titulo' => (string) $paso['titulo'], 'texto' => (string) $paso['t']];
+            }
+        }
+        $novedadesVersion = ['id' => (string) $configNovedades['id'], 'userId' => (int) ($usuario['id'] ?? 0), 'slides' => $slidesVisibles, 'recorrido' => $pasosRecorrido];
     }
 }
 ?>
 <?php if ($novedadesVersion): ?>
 <script>window.wsNovedades = <?= json_encode($novedadesVersion, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?>;</script>
-<script src="/assets/js/novedades-modal.js"></script>
+<script src="/assets/js/recorrido.js?v=20261210"></script>
+<script src="/assets/js/novedades-modal.js?v=20261210"></script>
 <?php endif; ?>
 
 <?php
