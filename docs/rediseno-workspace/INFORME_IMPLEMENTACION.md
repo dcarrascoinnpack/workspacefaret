@@ -93,3 +93,78 @@ cd docs\rediseno-workspace\publicacion
 | API de formularios sin sesión | Fuera de alcance de esta etapa (rama `seguridad-fase2`). Propuesta aparte. |
 | Limpieza de colores escritos a mano | Quedan en las hojas de módulos. Se puede hacer por módulo, sin urgencia. |
 | Git | 9 commits locales nuevos sobre los 7 de Etiquetas SAP; `main` va 16 adelante de GitHub. Sin push. |
+
+## Validación final previa a publicación (2026-12-03)
+
+Sin cambios de código ni visuales respecto de lo ya informado. Nada publicado, sin push, sin cambios en asignaciones.
+
+### Alcance real del permiso RRHH
+
+RRHH no es un permiso de solo consulta. Habilita:
+
+| Página | Qué permite |
+|---|---|
+| `/modules/rrhh/` y `/modules/rrhh/guardias/` | Entrada al área |
+| `/modules/rrhh/guardias/registros/` | Listado de recorridos |
+| `/exports/guardias/recorridos-excel.php` | Exportar recorridos a Excel |
+| `/modules/rrhh/guardias/usuarios/` | **Administrar los usuarios de la aplicación de Guardias: crear, activar, desactivar, cambiar contraseña y eliminar** (sin distinción de nivel) |
+| `/modules/datos/guardias/` e inicio | Consulta de recorridos e indicadores (tras esta corrección) |
+
+**Recomendación:** no asignar RRHH a los 15 usuarios afectados solo para que consulten recorridos. Publicar la restricción tal como está; si TI define que alguno necesita esa consulta, tratarlo como un cambio aparte (un permiso de solo lectura), fuera de esta actualización. Hoy tienen RRHH 2 usuarios activos (ambos de rol RRHH).
+
+La lista con usuario, rol y permisos está en `impacto_guardias_usuarios.txt` (local, sin versionar).
+
+### Pruebas funcionales adicionales (entorno aislado)
+
+1. **Inicio y cierre de sesión, de punta a punta**, con un usuario de prueba en la base local (creado y eliminado en la prueba): sin sesión redirige al login; clave incorrecta y campos vacíos muestran su mensaje; con clave correcta entra y respeta el destino pedido; el inicio muestra solo sus 2 aplicaciones y ningún dato de Guardias; Guardias, Desarrollo y Usuarios quedan denegados; al cerrar sesión, la cookie anterior deja de servir.
+2. **Guardados, prueba diferencial.** El mismo guion se ejecutó sobre el código anterior y el nuevo. Las lecturas fueron reales; **toda escritura se interceptó en el navegador y se respondió con un éxito simulado, así que nada llegó a producción**. Se compararon botones visibles, validaciones y la petición que arma cada pantalla.
+
+| Flujo | Resultado (idéntico antes y después) |
+|---|---|
+| Diseño Gráfico, formulario | Validación con campos vacíos: 5 obligatorios, no envía. |
+| Diseño Gráfico, cambio de estado | `PUT solicitudes/{id}/estado` con estado, usuario, observación, editor y complejidad. |
+| Diseño Estructural, formulario | Validación de obligatorios; con «Perfil = Sí» y sin foto aparece el aviso exacto «NO SE PUEDE GENERAR LA SOLICITUD POR QUE FALTA LA FOTO» y no envía. |
+| Diseño Estructural, cambio de estado | `PUT solicitudes-estructural/{id}/estado`, incluido el asignador de plano. |
+| Perfiles y Moldes | Crear (`POST cpm/perfiles`) y editar (`PUT cpm/perfiles/{id}`). |
+| Registro de Molde | Crear y editar (`prm/registros`). |
+| Control de Moldes | Crear y editar (`com/registros`). |
+| Stock de Moldes | Crear y editar (`mre/registros`). |
+| Salida de Mercadería | Validación (14 obligatorios) y `POST salida-mercaderia/registros`. |
+
+En todos: mismos botones visibles, mismos mensajes, misma petición, botón de guardar sin elementos encima y cero errores de JavaScript.
+
+### Pendientes de aceptación operacional (no se pueden probar de forma segura en local)
+
+No existe un backend de pruebas aislado: la API local de formularios apunta a la base productiva, por lo que no se ejecutó ningún guardado real.
+
+- Crear una solicitud real en Diseño Gráfico y en Estructural (incluida una de Perfil con foto), con adjuntos, PDF y correo.
+- Reabrir una solicitud y revisar su historial.
+- Guardar y editar un registro real en cada pantalla de Moldes.
+- Firmas: recepción de Pilas Cartulina y registro de Desgaje.
+- Aprobar una captura de Insumos e inspeccionar un extintor.
+- Imprimir una etiqueta en la Zebra desde producción con el diseño nuevo.
+
+Sugerencia: que cada área haga su primer guardado normal del día tras la publicación y avise si nota algo distinto. La reversión toma segundos.
+
+### Compatibilidad entre paquetes (simulada sobre una copia de los archivos de producción)
+
+| Paso | Resultado |
+|---|---|
+| Revisar `1_seguridad` sobre producción | Sin problemas |
+| Revisar `2_rediseno` antes del 1 | Se niega (base distinta en `modules/operacion/index.php`): no se puede publicar en orden equivocado |
+| Publicar 1 | Archivos = commit `2e6a38f` |
+| Revisar 2 sobre el estado resultante | Sin problemas |
+| Publicar 2 | Los 17 archivos = commit `69f76a8` |
+| Revertir solo 2 | Vuelve exactamente al estado tras 1 |
+| Revertir 1 | Vuelve exactamente a producción |
+
+Único archivo compartido: `modules/operacion/index.php` (el paquete 2 espera la versión que deja el 1).
+
+### Git
+
+`main` va 16 commits adelante de `origin/main`, en avance directo. Incluye Etiquetas SAP: sus archivos en `main` son idénticos a los publicados en producción. Sin push ni cambios en ramas remotas.
+
+### Dictamen final
+
+- `1_seguridad`: **APTO**.
+- `2_rediseno`: **APTO**, con los pendientes de aceptación operacional indicados.
