@@ -1,4 +1,13 @@
-<?php $usuarioActual = currentUser(); ?>
+<?php
+$usuarioActual = currentUser();
+$topbarIniciales = '';
+$topbarRol = '';
+if ($usuarioActual) {
+    $partes = preg_split('/\s+/', trim($usuarioActual['nombre']));
+    $topbarIniciales = mb_strtoupper(mb_substr($partes[0] ?? '', 0, 1) . mb_substr($partes[1] ?? '', 0, 1));
+    $topbarRol = obtenerRolesCatalogo()[$usuarioActual['rol']] ?? '';
+}
+?>
 
 <div class="topbar">
 
@@ -8,23 +17,22 @@
                 <i class="bi bi-list"></i>
             </button>
         <?php endif; ?>
-        <span>Portal Operacional Faret</span>
+        <span class="topbar-marca">Workspace<small>FARET · INNPACK</small></span>
     </div>
 
     <div class="topbar-actions">
-        <button type="button" id="themeToggle" class="theme-toggle" title="Cambiar tema" aria-label="Cambiar tema">
+        <button type="button" id="themeToggle" class="theme-toggle" title="Cambiar entre tema claro y oscuro" aria-label="Cambiar tema" data-recorrido="tema">
             <i class="bi bi-moon-stars-fill"></i>
         </button>
 
         <?php if ($usuarioActual): ?>
-            <span><?= htmlspecialchars($usuarioActual['nombre']) ?></span>
-            <a href="/modules/perfil/" class="btn-secondary">
-                <i class="bi bi-person-circle"></i>
-                Mi perfil
+            <a href="/modules/perfil/" class="topbar-usuario" title="Mi perfil">
+                <span class="topbar-avatar"><?= htmlspecialchars($topbarIniciales) ?></span>
+                <span><?= htmlspecialchars($usuarioActual['nombre']) ?><small><?= htmlspecialchars($topbarRol) ?></small></span>
             </a>
-            <a href="/auth/logout.php" class="btn-secondary">
+            <a href="/auth/logout.php" class="btn-secondary topbar-salir" title="Cerrar sesión">
                 <i class="bi bi-box-arrow-right"></i>
-                Salir
+                <span>Salir</span>
             </a>
         <?php else: ?>
             <a href="/auth/login.php" class="btn-secondary">
@@ -32,8 +40,6 @@
                 Iniciar sesión
             </a>
         <?php endif; ?>
-
-        <span>v1.0</span>
     </div>
 
 </div>
