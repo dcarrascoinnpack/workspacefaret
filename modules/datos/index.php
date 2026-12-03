@@ -25,6 +25,7 @@ ob_start();
 
     </a>
 
+    <?php if (hasModuleAccess('rrhh')): // Guardias: solo con RRHH ?>
     <a class="card" href="guardias/">
 
         <div class="card-icon">
@@ -38,6 +39,7 @@ ob_start();
         </p>
 
     </a>
+    <?php endif; ?>
 
     <a class="card" href="dashboard/">
 

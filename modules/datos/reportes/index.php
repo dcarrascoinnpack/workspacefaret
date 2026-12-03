@@ -12,6 +12,7 @@ ob_start();
 
 <div class="cards">
 
+    <?php if (hasModuleAccess('rrhh')): // Guardias: solo con RRHH ?>
     <a class="card" href="../guardias/">
         <div class="card-icon">
             <i class="bi bi-shield-check"></i>
@@ -23,6 +24,7 @@ ob_start();
             Revisión de recorridos, puntos de control y registros operacionales.
         </p>
     </a>
+    <?php endif; ?>
 
 </div>
 
