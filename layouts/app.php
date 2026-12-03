@@ -29,7 +29,7 @@ content="width=device-width, initial-scale=1.0">
 </script>
 
 <link rel="stylesheet"
-href="/assets/css/main.css">
+href="/assets/css/main.css?v=20261210">
 
 <link rel="stylesheet"
 href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
