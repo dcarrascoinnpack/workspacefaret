@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Workspace Faret — comparación de propuestas</title>
+<style>
+body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f6f8;color:#16202b}
+header{position:sticky;top:0;background:#18222d;color:#fff;padding:12px 24px;display:flex;gap:16px;align-items:center;z-index:2}
+header h1{font-size:16px;margin:0;font-weight:600}header button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid #5b6876;background:#243241;color:#fff;cursor:pointer}
+header small{opacity:.7;margin-left:auto}
+main{padding:24px;max-width:2400px;margin:auto}h2{font-size:18px;margin:32px 0 12px}
+.fila{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.fila.dos{grid-template-columns:repeat(2,1fr)}
+figure{margin:0;background:#fff;border:1px solid #dfe4ea;border-radius:8px;overflow:hidden}
+figcaption{padding:8px 12px;font-weight:600;font-size:13px;border-bottom:1px solid #dfe4ea}figcaption span{font-weight:400;color:#5b6876}
+img{display:block;width:100%;cursor:zoom-in}
+</style></head><body>
+<header><h1>Workspace Faret · propuestas visuales</h1><button id="t">Ver tema oscuro</button><small>Capturas reales de los prototipos (1920 × 1080). Datos ficticios. Clic en una imagen para abrirla.</small></header>
+<main id="m"></main>
+<script>
+const P={A:'A — Dynamics Business',B:'B — Odoo Enterprise',C:'C — Workspace Corporate ERP (recomendada)'};
+const V=[['inicio','Operación: usuario con varios módulos e indicadores'],['inicio2','Operación: usuario con Logística y Etiquetas SAP'],['tabla','Tabla empresarial'],['form','Formulario']];
+let tema='claro';
+function fig(src,t,s=''){return `<figure><figcaption>${t} <span>${s}</span></figcaption><a href="capturas/${src}" target="_blank"><img loading="lazy" src="capturas/${src}"></a></figure>`}
+function pintar(){
+  let h='<h2>Estado actual (referencia)</h2><div class="fila">'+fig('actual_usuario_logistica_etiquetas_oscuro.png','Actual','usuario con Logística, Etiquetas y «Centro de Control»: ve Guardias')+fig('actual_admin_claro.png','Actual','administrador, tema claro')+fig('actual_login.png','Actual','inicio de sesión')+'</div>';
+  for(const [v,t] of V){h+=`<h2>${t}</h2><div class="fila">`+Object.keys(P).map(p=>fig(`${p}_${v}_${tema}.png`,P[p])).join('')+'</div>'}
+  h+='<h2>Propuesta C: piezas adicionales</h2><div class="fila">'+fig('C_novedades_claro.png','Aviso de novedades','una vez por versión')+fig('C_recorrido_claro.png','Recorrido guiado','paso 2 de 5')+fig('C_recorrido_oscuro.png','Recorrido guiado','tema oscuro, usuario con 2 módulos')+'</div>';
+  h+='<div class="fila" style="margin-top:16px">'+fig('C_inicio0_claro.png','Usuario sin módulos')+fig('C_login_claro.png','Inicio de sesión')+fig('C_inicio_claro_1366.png','Portátil 1366 × 768')+'</div>';
+  h+='<div class="fila dos" style="margin-top:16px">'+fig('C_inicio_claro_2560.png','Monitor 2560 × 1440')+fig('C_inicio_claro_movil.png','Teléfono 390 px')+'</div>';
+  document.getElementById('m').innerHTML=h}
+document.getElementById('t').onclick=e=>{tema=tema==='claro'?'oscuro':'claro';e.target.textContent=tema==='claro'?'Ver tema oscuro':'Ver tema claro';pintar()};
+pintar();
+</script></body></html>

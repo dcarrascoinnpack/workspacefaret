@@ -7,3 +7,5 @@ __pycache__/
 .mcp.json
 /docs/rediseno-workspace/impacto_guardias_usuarios.txt
 /.playwright-mcp/
+/docs/rediseno-workspace/implementacion/
+/docs/rediseno-workspace/capturas/

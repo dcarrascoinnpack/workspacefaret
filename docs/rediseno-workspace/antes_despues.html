@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><title>Workspace Faret — antes y después</title>
+<style>
+body{font-family:"Segoe UI",system-ui,sans-serif;margin:0;background:#f4f6f8;color:#16202b}
+header{position:sticky;top:0;background:#18222d;color:#fff;padding:12px 24px;display:flex;gap:16px;align-items:center;z-index:2}
+header h1{font-size:16px;margin:0;font-weight:600}header button{font:inherit;padding:6px 14px;border-radius:6px;border:1px solid #5b6876;background:#243241;color:#fff;cursor:pointer}
+header small{opacity:.7;margin-left:auto}
+main{padding:24px;max-width:2400px;margin:auto}h2{font-size:17px;margin:28px 0 10px}
+.fila{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}.fila.tres{grid-template-columns:repeat(3,1fr)}
+figure{margin:0;background:#fff;border:1px solid #dfe4ea;border-radius:8px;overflow:hidden}
+figcaption{padding:8px 12px;font-weight:600;font-size:13px;border-bottom:1px solid #dfe4ea}
+img{display:block;width:100%;cursor:zoom-in}
+</style></head><body>
+<header><h1>Workspace Faret · implementación local · antes y después</h1><button id="t">Ver tema oscuro</button><small>Capturas reales en local (1920 × 1080) con usuario administrador de prueba. Los datos de los listados son lecturas reales de solo consulta.</small></header>
+<main id="m"></main>
+<script>
+const P=[['des_graf_admin','Desarrollo Gráfico · panel'],['des_graf_detalle','Desarrollo Gráfico · detalle'],['des_estr_admin','Desarrollo Estructural · panel'],['des_estr_detalle','Desarrollo Estructural · detalle'],['des_estr_form','Solicitud Estructural · formulario'],['des_hub','Desarrollo · dashboard'],['mol_hub','Moldes · inicio'],['mol_cpm','Perfiles y Moldes'],['mol_prm','Registro de Molde'],['mol_com','Control de Moldes'],['mol_mre','Stock de Moldes'],['log_salida','Salida de Mercadería'],['ins_panel','Control de Insumos'],['etiquetas','Etiquetas SAP'],['pil_admin','Pilas Cartulina · registros'],['pre_admin','Extintores · panel'],['dsg_admin','Desgaje · panel'],['rrhh_registros','Guardias · registros'],['mc_lista','Mejora Continua'],['sap_inicio','Portal SAP · inicio'],['sap_inventario','Portal SAP · inventario'],['adm_usuarios','Administración · usuarios'],['perfil','Mi perfil']];
+let tema='claro';
+const fig=(src,t)=>`<figure><figcaption>${t}</figcaption><a href="implementacion/${src}" target="_blank"><img loading="lazy" src="implementacion/${src}"></a></figure>`;
+function pintar(){
+  const s=tema==='claro'?'light':'dark';
+  let h='<h2>Inicio (Operación)</h2><div class="fila tres">'+fig('inicio_multi_'+s+'.png','Usuario con varios módulos')+fig('inicio_2mod_'+s+'.png','Usuario con Logística y Etiquetas SAP')+fig('inicio_0_'+s+'.png','Usuario sin módulos')+'</div>';
+  h+='<h2>Inicio de sesión, novedades y recorrido</h2><div class="fila tres">'+fig('login_'+s+'.png','Inicio de sesión')+fig('aviso_'+s+'.png','Aviso de novedades')+fig('recorrido_'+s+'.png','Recorrido guiado')+'</div>';
+  h+='<h2>Otras resoluciones</h2><div class="fila tres">'+fig('inicio_multi_2560.png','2560 × 1440')+fig('inicio_multi_1366.png','1366 × 768')+fig('menu_mini.png','Menú plegado')+'</div>';
+  for(const [p,t] of P){h+=`<h2>${t}</h2><div class="fila">`+fig(`${p}_${tema}_antes.png`,'Antes')+fig(`${p}_${tema}_despues.png`,'Después')+'</div>'}
+  document.getElementById('m').innerHTML=h}
+document.getElementById('t').onclick=e=>{tema=tema==='claro'?'oscuro':'claro';e.target.textContent=tema==='claro'?'Ver tema oscuro':'Ver tema claro';pintar()};
+pintar();
+</script></body></html>

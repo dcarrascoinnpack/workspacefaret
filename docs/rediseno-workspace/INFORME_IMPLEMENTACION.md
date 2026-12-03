@@ -1,0 +1,95 @@
+# Workspace Corporate ERP — implementación local (2026-12-03)
+
+Estado: **implementado y probado en local. NO publicado, sin push.** Producción (.70) no se tocó; solo se leyó para confirmar que la base de los paquetes coincide.
+
+- Antes y después, con capturas reales: abrir `docs/rediseno-workspace/antes_despues.html` (botón para cambiar de tema).
+- Paquetes de publicación: `docs/rediseno-workspace/publicacion/`.
+- Usuarios afectados por la restricción de Guardias: `docs/rediseno-workspace/impacto_guardias_usuarios.txt` (archivo local, no se versiona porque contiene nombres).
+
+## Dictamen
+
+| Paquete | Dictamen | Condición |
+|---|---|---|
+| `1_seguridad` (5 archivos) | **APTO** | Que TI revise antes la lista de usuarios afectados (abajo). |
+| `2_rediseno` (13 archivos) | **APTO con una condición** | Hacer, apenas se publique, una pasada con sesión real que incluya un guardado en Desarrollo y en Moldes (ver «No probado»). |
+
+## Qué se implementó
+
+| Bloque | Commit | Contenido |
+|---|---|---|
+| A. Seguridad | `2e6a38f`, `9873289` | Guardias solo con RRHH (inicio y `modules/datos/guardias/`). Registro único de aplicaciones para menú e inicio. El hub «Centro de Control» ya no muestra el enlace a Guardias sin RRHH. |
+| B. Sistema visual | `ddbb07f` | Paleta, radios y sombras centralizados al inicio de `main.css`. Menú lateral grafito en ambos temas, barra superior nueva, sin fotografía de fondo. |
+| C. Inicio y login | `8e159f9` | Inicio por permisos: «Requiere tu atención», «Mis aplicaciones», «Acciones frecuentes», resumen de módulos, comunicaciones y soporte. Estado para usuario sin módulos. Pantalla de inicio de sesión nueva. |
+| D. Módulos | `63fac88` | Superficies, radios y botones de los paneles administrativos alineados al sistema. Sin cambios en colores de estado. |
+| E. Novedades y recorrido | `1255e55`, `69f76a8` | Aviso por versión con botón «Ver recorrido». El recorrido omite los pasos que el usuario no tiene. Se puede reabrir desde la barra (estrella) o desde el inicio. |
+| F. Publicación | `b0a613c` + esta carpeta | Versión en `main.css` para evitar caché; paquetes, manifiestos y script. |
+
+**No se modificó ninguna lógica de módulo.** Archivos tocados fuera de estilos: `includes/auth.php` (3 funciones nuevas de lectura), `includes/sidebar.php` (condiciones de primer nivel), `includes/topbar.php`, `layouts/app.php` (1 línea), `modules/operacion/index.php`, `modules/datos/{index,guardias/index,reportes/index}.php`, `auth/login.php` y `auth/cambiar-password.php` (solo marcado), `config/aplicaciones.php` (nuevo), `config/novedades_version.php`, `assets/js/novedades-modal.js`, `assets/js/recorrido.js` (nuevo). Ningún JavaScript de módulo, ruta, parámetro, contrato de API, consulta ni sesión cambió.
+
+### Elementos del prototipo que no se incorporaron (no existe la función real)
+
+- **Buscador global** y **selector de empresa** en la barra: requieren backend nuevo. Pendiente, con propuesta aparte.
+- **«Mi actividad reciente»**: no hay registro de actividad por usuario. No se muestra.
+- **«Personalizar»** el inicio y **«Solicitar acceso»** por correo: sin función real; el panel de soporte enlaza a «Mi perfil» y a las novedades.
+
+## Seguridad: impacto antes de publicar
+
+Al publicar `1_seguridad`, **15 usuarios activos** que tienen «Centro de Control» y no tienen RRHH dejan de ver Guardias (indicador y gráficos del inicio, y el listado `/modules/datos/guardias/`): 7 de rol Administrativo, 6 de Diseño y 2 de Planificación. Hay además 1 inactivo. No se quitó ni modificó ningún permiso: quien deba seguir viendo Guardias necesita que TI le asigne RRHH en el panel de Usuarios. Los 2 usuarios con RRHH y los administradores no cambian.
+
+Las claves «Centro de Control», «Exportaciones» y «Reportes» siguen asignadas y sin enlace en el menú. Qué hacer con ellas sigue siendo decisión de TI.
+
+## Pruebas realizadas
+
+Todas en local, con Playwright, sobre el código real y una base de usuarios local de prueba. Las consultas a las API fueron solo lecturas; cualquier petición que no fuera GET se bloqueó (no hubo ninguna).
+
+1. **Permisos, 6 perfiles × 11 páginas** (administrador, Logística + Etiquetas + Centro de Control, Logística + Etiquetas, solo RRHH, sin módulos, sin sesión): todas las respuestas son las esperadas. Guardias, su listado y su exportación quedan denegados para todo perfil sin RRHH. Sin sesión, ninguna página entrega contenido. En el HTML del inicio de un perfil sin RRHH no viaja ningún dato de recorridos.
+2. **Sincronía menú–inicio:** `php tests/aplicaciones_test.php` → 11 aplicaciones, sin fallas. `php tests/sap_ui_test.php` → 85 pruebas, 0 fallas.
+3. **Antes y después, 41 páginas × 2 temas** (Desarrollo Gráfico y Estructural, Moldes, Logística, Insumos, Etiquetas, Pilas, Prevención, Desgaje, RRHH, Mejora Continua, Portal SAP, administración, perfil, formularios públicos):
+   - mismas filas en todas las tablas;
+   - cero errores de JavaScript antes y después;
+   - **colores con significado** (insignias de estado y prioridad, filas resaltadas, segmentos de los gráficos): idénticos en ambos temas. La única insignia que dependía del color corporativo (azul) se fijó a su valor original. Las únicas diferencias que quedan son grises neutros decorativos en Portal SAP y Perfil.
+4. **Etiquetas SAP:** búsqueda por pre-ingreso, vista previa y PDF de 21 etiquetas en ambos temas. El PDF es **idéntico** al generado en producción el día de la publicación (mismos textos, posiciones y QR): 145 × 168 mm, 13 / 3 / 0, sin marcas, QR leído a 203 dpi. Los archivos del módulo no tienen cambios.
+5. **Otros imprimibles** (Moldes, Salida de Mercadería, Pilas): generan su propia ventana con estilos propios; no dependen de los estilos del portal y sus archivos no cambiaron.
+6. **Novedades y recorrido:** el aviso abre una vez por versión; «Ver recorrido» muestra 7 pasos al usuario con varios módulos y 5 al de Logística + Etiquetas. Teclado: Esc, flechas y Tab.
+7. **Resoluciones:** 1366 × 768, 1920 × 1080, 2560 × 1440 y teléfono (390 px), sin desbordes. Menú plegado y menú móvil funcionan. Mejora colateral: las tablas muy anchas (Control de Moldes) ahora se desplazan dentro de su marco y no desplazan toda la página; los encabezados fijos se conservan.
+
+### No probado (y por qué)
+
+- **Guardados reales** (crear, editar, cambiar estado, reabrir, firmar): en local no hay sesión de producción y no corresponde escribir datos reales. Los archivos que hacen esos guardados no se modificaron, pero no se ejercitaron.
+- **Inicio de sesión de punta a punta por HTTP:** se revisó la pantalla y que el formulario conserva los mismos campos y destino; el envío real no se ejecutó.
+- **Formularios móviles de captura** (solicitudes, desgaje, pilas, insumos): conservan su estilo propio. Se comprobó que cargan sin errores y sin cambios de color; no se rediseñaron.
+
+## Paquetes y reversión
+
+Base verificada hoy contra producción: los 15 archivos que se modifican están iguales a `cbdb5e9`, y los 2 nuevos no existen.
+
+| Paquete | Archivos | Depende de |
+|---|---|---|
+| `1_seguridad` | `config/aplicaciones.php` (nuevo), `includes/auth.php`, `includes/sidebar.php`, `modules/datos/guardias/index.php`, `modules/operacion/index.php` | — |
+| `2_rediseno` | `assets/css/{main,auth/auth,formularios/admin-formularios}.css`, `assets/js/{novedades-modal,recorrido}.js`, `auth/{login,cambiar-password}.php`, `config/novedades_version.php`, `includes/topbar.php`, `layouts/app.php`, `modules/datos/{index,reportes/index}.php`, `modules/operacion/index.php` | `1_seguridad` |
+
+```powershell
+cd docs\rediseno-workspace\publicacion
+.\desplegar_web_70.ps1 -Paquete 1_seguridad -Accion Revisar     # solo lectura
+.\desplegar_web_70.ps1 -Paquete 1_seguridad -Accion Desplegar
+.\desplegar_web_70.ps1 -Paquete 2_rediseno  -Accion Revisar
+.\desplegar_web_70.ps1 -Paquete 2_rediseno  -Accion Desplegar
+# Reversión: primero 2_rediseno y después 1_seguridad, cada uno con la carpeta de respaldo que informa el script
+.\desplegar_web_70.ps1 -Paquete 2_rediseno -Accion Revertir -Respaldo "<carpeta>"
+```
+
+- Solo archivos del portal: sin base de datos, sin API, sin reinicio.
+- `auth/setup.php` **no va en el paquete**: no existe en producción (se retiró tras la configuración inicial) y no debe volver.
+- Los paquetes se regeneran con `python docs/rediseno-workspace/publicacion/armar_paquetes.py 2e6a38f <commit final>`.
+
+## Riesgos y pendientes
+
+| Tema | Detalle |
+|---|---|
+| Usuarios que pierden la vista de Guardias | 15 activos; requiere decisión de TI antes de publicar `1_seguridad`. |
+| Guardados no ejercitados | Hacer la pasada con sesión real justo después de publicar; la reversión es inmediata. |
+| Caché del navegador | `main.css` lleva versión; las demás hojas se revalidan solas. Si alguien ve estilos mezclados, Ctrl + F5. |
+| Permisos sin enlace en el menú | «Centro de Control», «Exportaciones», «Reportes»: decisión pendiente. |
+| API de formularios sin sesión | Fuera de alcance de esta etapa (rama `seguridad-fase2`). Propuesta aparte. |
+| Limpieza de colores escritos a mano | Quedan en las hojas de módulos. Se puede hacer por módulo, sin urgencia. |
+| Git | 9 commits locales nuevos sobre los 7 de Etiquetas SAP; `main` va 16 adelante de GitHub. Sin push. |
