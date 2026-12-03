@@ -5,7 +5,7 @@ requireModuleAccess('etiquetas_sap');
 ob_start();
 ?>
 
-<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261203">
+<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261204">
 
 <section class="hero admin-hero">
     <div>
@@ -69,6 +69,17 @@ ob_start();
                             <label>Ancho (mm) <input type="number" id="etAncho" min="30" max="300" step="0.1"></label>
                             <label>Alto (mm) <input type="number" id="etAlto" min="30" max="400" step="0.1"></label>
                         </div>
+                        <details class="et-ajuste" id="etAjuste">
+                            <summary><i class="bi bi-sliders"></i> Ajuste de impresión (mm)</summary>
+                            <div class="et-medidas et-medidas-3">
+                                <label title="Margen izquierdo">Margen izq. <input type="number" id="etMi" min="0" max="40" step="0.5"></label>
+                                <label title="Margen derecho">Margen der. <input type="number" id="etMd" min="0" max="40" step="0.5"></label>
+                                <label>Desplazar <input type="number" id="etDx" min="-30" max="30" step="0.5" title="Positivo: a la derecha. Negativo: a la izquierda."></label>
+                            </div>
+                            <label class="et-check-marcas"><input type="checkbox" id="etMarcas"> Imprimir marcas de calibración (reglas en mm)</label>
+                            <small class="pr-muted" id="etAjusteInfo"></small>
+                            <button type="button" class="admin-btn admin-btn-secondary et-restablecer" id="etRestablecer">Restablecer</button>
+                        </details>
                     </div>
                     <div class="et-acciones">
                         <button type="button" class="admin-btn admin-btn-primary" id="etImprimir" disabled>
@@ -94,8 +105,8 @@ ob_start();
 window.ETIQUETAS_CONFIG = { usuario: <?= json_encode((string) (currentUser()['nombre'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?> };
 </script>
 <script src="/assets/vendor/qrcode-generator/qrcode.js?v=2.0.4"></script>
-<script src="/assets/js/etiquetas/etiqueta-lote.js?v=20261203"></script>
-<script src="/assets/js/etiquetas/etiquetas.js?v=20261203"></script>
+<script src="/assets/js/etiquetas/etiqueta-lote.js?v=20261204"></script>
+<script src="/assets/js/etiquetas/etiquetas.js?v=20261204"></script>
 
 <?php
 $contenido = ob_get_clean();

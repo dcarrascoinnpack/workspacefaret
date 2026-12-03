@@ -198,34 +198,75 @@
     }
 
     // ---------- Tamano y vista previa ----------
+    // Numero acotado desde un input; vacio o invalido = valor por defecto.
+    function numero(id, min, max, defecto) {
+        const v = parseFloat(String($(id).value).replace(',', '.'));
+        return isFinite(v) ? Math.min(Math.max(v, min), max) : defecto;
+    }
+
+    // Tamano elegido + ajustes de impresion (margenes izq./der., desplazamiento y marcas de calibracion).
     function tamanoActual() {
         const id = $('etTamano').value;
         const base = E.TAMANOS[id] || E.TAMANOS[PREDETERMINADO];
-        if (id !== 'personalizado') return base;
-        const ancho = parseFloat($('etAncho').value);
-        const alto = parseFloat($('etAlto').value);
-        return {
-            nombre: base.nombre,
-            ancho: isFinite(ancho) ? Math.min(Math.max(ancho, 30), 300) : base.ancho,
-            alto: isFinite(alto) ? Math.min(Math.max(alto, 30), 400) : base.alto
-        };
+        const t = Object.assign({}, base);
+        if (id === 'personalizado') {
+            t.ancho = numero('etAncho', 30, 300, base.ancho);
+            t.alto = numero('etAlto', 30, 400, base.alto);
+        }
+        const margen = base.margen != null ? base.margen : 2;
+        t.mi = numero('etMi', 0, 40, margen);
+        t.md = numero('etMd', 0, 40, margen);
+        t.dx = numero('etDx', -30, 30, 0);
+        t.marcas = $('etMarcas').checked;
+        return t;
     }
 
     function guardarTamano() {
         try {
-            localStorage.setItem(CLAVE_TAMANO, JSON.stringify({ id: $('etTamano').value, ancho: $('etAncho').value, alto: $('etAlto').value }));
+            localStorage.setItem(CLAVE_TAMANO, JSON.stringify({
+                id: $('etTamano').value, ancho: $('etAncho').value, alto: $('etAlto').value,
+                mi: $('etMi').value, md: $('etMd').value, dx: $('etDx').value, marcas: $('etMarcas').checked
+            }));
         } catch (e) { /* sin almacenamiento: se usa el predeterminado */ }
     }
 
     function cargarTamano() {
         const sel = $('etTamano');
         Object.entries(E.TAMANOS).forEach(([id, t]) => sel.appendChild(el('option', { value: id, text: t.nombre })));
-        let guardado = null;
-        try { guardado = JSON.parse(localStorage.getItem(CLAVE_TAMANO) || 'null'); } catch (e) { guardado = null; }
-        sel.value = guardado && E.TAMANOS[guardado.id] ? guardado.id : PREDETERMINADO;
-        $('etAncho').value = guardado && guardado.ancho ? guardado.ancho : E.TAMANOS.personalizado.ancho;
-        $('etAlto').value = guardado && guardado.alto ? guardado.alto : E.TAMANOS.personalizado.alto;
+        let g = null;
+        try { g = JSON.parse(localStorage.getItem(CLAVE_TAMANO) || 'null'); } catch (e) { g = null; }
+        g = g || {};
+        sel.value = E.TAMANOS[g.id] ? g.id : PREDETERMINADO;
+        $('etAncho').value = g.ancho || E.TAMANOS.personalizado.ancho;
+        $('etAlto').value = g.alto || E.TAMANOS.personalizado.alto;
+        const margen = E.TAMANOS[sel.value].margen != null ? E.TAMANOS[sel.value].margen : 2;
+        $('etMi').value = g.mi != null && g.mi !== '' ? g.mi : margen;
+        $('etMd').value = g.md != null && g.md !== '' ? g.md : margen;
+        $('etDx').value = g.dx != null && g.dx !== '' ? g.dx : 0;
+        $('etMarcas').checked = !!g.marcas;
         $('etMedidas').hidden = sel.value !== 'personalizado';
+        if (Number($('etDx').value) || Number($('etMi').value) !== margen || Number($('etMd').value) !== margen) $('etAjuste').open = true;
+    }
+
+    function restablecerAjuste() {
+        const base = E.TAMANOS[$('etTamano').value] || E.TAMANOS[PREDETERMINADO];
+        const margen = base.margen != null ? base.margen : 2;
+        $('etMi').value = margen; $('etMd').value = margen; $('etDx').value = 0; $('etMarcas').checked = false;
+        guardarTamano();
+        pintarPreview();
+    }
+
+    // Resume donde queda el contenido y avisa si se saldria de la pagina por algun costado.
+    function infoAjuste(t) {
+        const l = E.limites(t);
+        const f = v => v.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+        const info = $('etAjusteInfo');
+        const fuera = l.izq < -0.05 ? f(-l.izq) + ' mm por la izquierda' : l.der < -0.05 ? f(-l.der) + ' mm por la derecha' : '';
+        info.classList.toggle('is-alerta', !!fuera);
+        info.textContent = fuera
+            ? 'El contenido se sale ' + fuera + ' de la página: reduce el desplazamiento o aumenta el margen.'
+            : 'Contenido desde ' + f(l.izq) + ' mm del borde izquierdo hasta ' + f(l.der) + ' mm del derecho (escala ' + Math.round(l.escala * 100) + ' %).'
+              + (t.exacto ? ' En Carta solo se aplica el desplazamiento.' : '');
     }
 
     function pintarPreview() {
@@ -241,6 +282,7 @@
             alerta(err.message);
         }
         canvas.style.aspectRatio = t.ancho + ' / ' + t.alto;
+        infoAjuste(t);
         $('etPreviewLote').textContent = 'Lote ' + estado.foco.lote;
     }
 
@@ -364,7 +406,8 @@
             guardarTamano();
             pintarPreview();
         });
-        ['etAncho', 'etAlto'].forEach(id => $(id).addEventListener('change', () => { guardarTamano(); pintarPreview(); }));
+        ['etAncho', 'etAlto', 'etMi', 'etMd', 'etDx', 'etMarcas'].forEach(id => $(id).addEventListener('change', () => { guardarTamano(); pintarPreview(); }));
+        $('etRestablecer').addEventListener('click', restablecerAjuste);
 
         $('etImprimir').addEventListener('click', () => generar(true));
         $('etImprimirMovil').addEventListener('click', () => generar(true));

@@ -3513,6 +3513,17 @@
 .et-medidas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .et-medidas[hidden] { display: none; }
 .et-medidas label { display: flex; flex-direction: column; gap: 4px; }
+.et-ajuste { border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 8px 10px; display: flex; flex-direction: column; gap: 8px; }
+.et-ajuste[open] { padding-bottom: 12px; }
+.et-ajuste summary { cursor: pointer; color: var(--text); font-weight: 600; font-size: .86rem; list-style: none; display: flex; gap: 8px; align-items: center; }
+.et-ajuste summary::-webkit-details-marker { display: none; }
+.et-ajuste[open] summary { margin-bottom: 8px; }
+.et-medidas-3 { grid-template-columns: 1fr 1fr 1fr; }
+.et-check-marcas { display: flex; align-items: center; gap: 8px; color: var(--text); font-size: .85rem; margin-top: 8px; cursor: pointer; }
+.et-check-marcas input { width: 16px; height: 16px; accent-color: var(--primary); }
+#etAjusteInfo { display: block; margin-top: 6px; }
+#etAjusteInfo.is-alerta { color: #f59e0b; font-weight: 600; }
+.et-restablecer { margin-top: 8px; padding: 6px 12px; font-size: .8rem; }
 .et-acciones { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
 .et-acciones .admin-btn { justify-content: center; }
 .et-nota { text-align: center; }
@@ -3545,6 +3556,7 @@
 
 [data-theme="light"] .et-modo.is-activo { box-shadow: 0 6px 18px rgba(37, 99, 235, .25); }
 [data-theme="light"] .et-panel .admin-alert-warning { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+[data-theme="light"] #etAjusteInfo.is-alerta { color: #b45309; }
 [data-theme="light"] .et-empresa-innpack { background: #dcfce7; color: #15803d; }
 [data-theme="light"] .et-papel canvas { box-shadow: 0 8px 20px rgba(15, 23, 42, .18); }
 [data-theme="light"] .et-barra-movil:not([hidden]) { box-shadow: 0 -8px 24px rgba(15, 23, 42, .12); }

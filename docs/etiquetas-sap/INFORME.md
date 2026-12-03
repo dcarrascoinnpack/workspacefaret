@@ -124,9 +124,28 @@ Muestras para la revisión: `docs/etiquetas-sap/muestras/`. Están los PDF Zebra
 - Web: `desplegar_web_70.ps1 -Accion Revertir -Respaldo <carpeta>`. Restaura los 3 archivos y quita los 6 nuevos.
 - API: `desplegar_apifaret_161.ps1 -Accion Revertir -Respaldo <carpeta>`. Restaura los binarios y la config.
 
+## Calibración horizontal (2026-12-03, tras la primera prueba física)
+
+En la primera impresión en la Zebra **se perdió una parte del lado izquierdo**. El PDF sigue midiendo 145 × 168 mm; lo que se agregó es un ajuste configurable.
+
+- **«Ajuste de impresión (mm)»** (bloque plegable bajo el tamaño). Se recuerda en el navegador; «Restablecer» vuelve a 3 / 3 / 0.
+  - **Margen izquierdo y derecho**, independientes. El diseño se escala de forma uniforme para caber entre ellos, así que no se deforma y nunca se sale por la derecha.
+  - **Desplazamiento horizontal** (+ derecha / − izquierda). Mueve el contenido sin cambiar su tamaño. Si con eso el contenido se saliera de la página, la pantalla avisa cuántos mm.
+  - **Marcas de calibración** (opcional):
+    - borde de la página;
+    - reglas en mm arriba y abajo (cifras = mm desde el borde izquierdo);
+    - trazos donde empieza y termina el contenido;
+    - una línea con los valores usados.
+  - Las marcas van en las franjas libres de arriba y abajo y nunca tocan la etiqueta.
+- **QR.** Sigue cuadrado, con zona de silencio de 4 módulos y ajustado a 203 dpi; se verificó con cada ajuste.
+- **Muestras de calibración** (`muestras/Calibracion_145x168_derecha_{00,03,05,10}mm.pdf`).
+  - Cada una tiene 3 etiquetas reales: FARET 5781-1, INNPACK S792010468 y FARET 2851-1 (proveedor largo).
+  - Llevan las marcas activadas y el contenido corrido a la derecha 0, 3, 5 y 10 mm: margen izquierdo 3, 6, 8 y 13 mm, derecho siempre 3 mm.
+  - Verificado en todas: medidas exactas, ningún texto ni QR fuera de ese rango, marcas sin tocar el contenido y QR leído a 203 dpi.
+- **Cómo leer la prueba.** El primer número de la regla que aparece impreso a la izquierda indica cuántos mm corta la impresora. Con eso se fija el margen izquierdo (corte + 2 o 3 mm de holgura), o el desplazamiento si sobra espacio a la derecha.
+
 ## Pendiente del usuario antes de publicar
 
-- Imprimir las muestras `Zebra_145x168_*.pdf` en la Zebra, en «Tamaño real / 100 %», y validar físicamente:
-  - centrado;
-  - márgenes;
-  - lectura del QR con la pistola.
+- Imprimir las muestras `Calibracion_145x168_derecha_*.pdf` en «Tamaño real / 100 %».
+- Leer en las reglas cuánto corta la impresora a la izquierda (y a la derecha, si corta algo).
+- Con ese dato se fija el ajuste predeterminado del módulo antes de publicar.

@@ -193,11 +193,53 @@
     }
 
     // Escala y posicion del diseno en una pagina de ancho x alto (pt).
+    // Ajustes de impresion del tamano (mm): mi/md = margen izquierdo/derecho (independientes), dx = desplazamiento
+    // horizontal (+ derecha, - izquierda), marcas = reglas de calibracion. El diseno se escala igual en ambos ejes.
     function colocar(tamano, anchoPt, altoPt) {
-        if (tamano && tamano.exacto) return { s: 1, tx: 0, ty: 0 };
-        const m = (tamano && tamano.margen != null ? tamano.margen : 2) * MM;
-        const s = Math.min((anchoPt - 2 * m) / D.caja.w, (altoPt - 2 * m) / D.caja.h);
-        return { s, tx: (anchoPt - D.caja.w * s) / 2 - D.caja.x * s, ty: (altoPt - D.caja.h * s) / 2 - D.caja.y * s };
+        const dx = (Number(tamano.dx) || 0) * MM;
+        if (tamano.exacto) return { s: 1, tx: dx, ty: 0 };
+        const base = tamano.margen != null ? tamano.margen : 2;
+        const mi = (tamano.mi != null ? Number(tamano.mi) : base) * MM;
+        const md = (tamano.md != null ? Number(tamano.md) : base) * MM;
+        const mv = (tamano.marcas ? Math.max(base, 14) : base) * MM;   // con marcas se reserva arriba/abajo para las reglas
+        const util = Math.max(10, anchoPt - mi - md);
+        const s = Math.min(util / D.caja.w, (altoPt - 2 * mv) / D.caja.h);
+        return { s, tx: mi + (util - D.caja.w * s) / 2 - D.caja.x * s + dx, ty: (altoPt - D.caja.h * s) / 2 - D.caja.y * s };
+    }
+
+    // Donde queda el contenido en la pagina (mm), para avisar si se sale por un costado.
+    function limites(tamano) {
+        const anchoPt = tamano.ancho * MM;
+        const p = colocar(tamano, anchoPt, tamano.alto * MM);
+        const izq = (p.tx + D.caja.x * p.s) / MM;
+        const der = (anchoPt - (p.tx + (D.caja.x + D.caja.w) * p.s)) / MM;
+        return { izq, der, escala: p.s };
+    }
+
+    // Marcas de calibracion en coordenadas de pagina (pt): borde de la pagina, reglas en mm desde el borde izquierdo
+    // (arriba y abajo) y las lineas de margen. La primera cifra que se ve impresa indica cuanto corta la impresora.
+    function marcas(m, tamano, anchoPt, altoPt) {
+        m.linea(0.3, 0.3, anchoPt - 0.3, 0.3, 0.6); m.linea(anchoPt - 0.3, 0.3, anchoPt - 0.3, altoPt - 0.3, 0.6);
+        m.linea(anchoPt - 0.3, altoPt - 0.3, 0.3, altoPt - 0.3, 0.6); m.linea(0.3, altoPt - 0.3, 0.3, 0.3, 0.6);
+        const total = Math.floor(tamano.ancho);
+        [[0, 1], [altoPt, -1]].forEach(([y0, sentido]) => {
+            for (let mm = 0; mm <= total; mm++) {
+                const x = mm * MM;
+                const largo = (mm % 10 === 0 ? 4 : mm % 5 === 0 ? 2.5 : 1.2) * MM;
+                m.linea(x, y0, x, y0 + sentido * largo, mm % 10 === 0 ? 0.6 : 0.35);
+                if (mm % 10 === 0 && mm > 0 && mm < total) m.texto(String(mm), x, y0 + sentido * 6.6 * MM, 6.5, 'center');
+            }
+        });
+        const mi = tamano.mi != null ? tamano.mi : tamano.margen || 0;
+        const md = tamano.md != null ? tamano.md : tamano.margen || 0;
+        const lim = limites(tamano);
+        // Trazos cortos donde empieza y termina el contenido de la etiqueta.
+        [lim.izq, tamano.ancho - lim.der].forEach(mmX => {
+            const x = mmX * MM;
+            m.linea(x, 7.5 * MM, x, 9 * MM, 0.6); m.linea(x, altoPt - 7.5 * MM, x, altoPt - 9 * MM, 0.6);
+        });
+        m.texto('Calibración ' + tamano.ancho + ' × ' + tamano.alto + ' mm · margen izq. ' + mi + ' mm · der. ' + md +
+            ' mm · desplazamiento ' + (Number(tamano.dx) || 0) + ' mm · cifras = mm desde el borde izquierdo', anchoPt / 2, altoPt - 11 * MM, 5.5, 'center');
     }
 
     function fuenteCanvas(size, bold) {
@@ -226,6 +268,13 @@
             rect(x, y, w, h) { ctx.fillRect(x, y, w + 0.02, h + 0.02); },
             marco(x, y, w, h, g) { ctx.lineWidth = g; ctx.strokeRect(x, y, w, h); }
         }, e);
+        if (tamano.marcas) {
+            ctx.setTransform(k, 0, 0, k, 0, 0);
+            marcas({
+                linea(x1, y1, x2, y2, g) { ctx.lineWidth = g; ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); },
+                texto(s, x, y, size, alin) { ctx.font = fuenteCanvas(size, false); ctx.textAlign = alin; ctx.fillText(s, x, y); }
+            }, tamano, anchoPt, altoPt);
+        }
     }
 
     // jsPDF solo admite texto WinAnsi con las fuentes estandar: se quitan caracteres fuera de rango.
@@ -272,9 +321,15 @@
         lista.forEach((e, i) => {
             if (i > 0) doc.addPage([anchoPt, altoPt], anchoPt > altoPt ? 'landscape' : 'portrait');
             dibujar(lienzo, e).forEach(t => recortes.push(e.lote + ': ' + t));
+            if (tamano.marcas) {
+                marcas({
+                    linea(x1, y1, x2, y2, g) { doc.setLineWidth(g); doc.line(x1, y1, x2, y2); },
+                    texto(s, x, y, size, alin) { doc.setFont('helvetica', 'normal'); doc.setFontSize(size); doc.text(textoPdf(s), x, y, { align: alin }); }
+                }, tamano, anchoPt, altoPt);
+            }
         });
         return { doc, recortes };
     }
 
-    window.EtiquetaLote = { TAMANOS, textos, cantidad, fecha, prefijoOc, dibujarCanvas, crearPdf, MM };
+    window.EtiquetaLote = { TAMANOS, textos, cantidad, fecha, prefijoOc, dibujarCanvas, crearPdf, limites, MM };
 })();
