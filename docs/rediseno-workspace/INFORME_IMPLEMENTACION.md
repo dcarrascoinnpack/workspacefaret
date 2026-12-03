@@ -168,3 +168,36 @@ Sugerencia: que cada área haga su primer guardado normal del día tras la publi
 
 - `1_seguridad`: **APTO**.
 - `2_rediseno`: **APTO**, con los pendientes de aceptación operacional indicados.
+
+## Cierre de jornada 2026-12-03 y punto de retoma
+
+**Estado al cierre:**
+- Etiquetas SAP: publicado y operativo (API .161 por TI, web .70). apifaret sigue en Shadow; Enforce es otra etapa.
+- Propuesta C (Workspace Corporate ERP) aprobada e implementada en local, temas claro y oscuro.
+- Corrección de seguridad del Dashboard (Guardias solo con `rrhh`) implementada, en paquete separado.
+- Lógicas de negocio, backend, contratos API y arquitectura sin cambios. Colores funcionales de Diseño Gráfico, Estructural y Moldes preservados (verificado antes/después).
+- 15 usuarios activos con `datos` y sin `rrhh` dejan de ver Guardias (lista nominal solo en local, sin versionar: `impacto_guardias_usuarios.txt`). No se modificaron permisos.
+- Paquetes verificados contra el código commiteado (hash idéntico): `publicacion/1_seguridad` (5 archivos, APTO) y `publicacion/2_rediseno` (13 archivos, APTO con aceptación operacional pendiente).
+- Nada publicado hoy. `main` sincronizado con GitHub en el commit de cierre.
+
+**Retomar el 2026-12-04 exactamente aquí:** publicar `1_seguridad`, verificar, y solo después publicar `2_rediseno`.
+
+```powershell
+cd "C:\Users\dcarrasco\Desktop\Proyectos\workspacefaret\docs\rediseno-workspace\publicacion"
+# Etapa 1: seguridad
+.\desplegar_web_70.ps1 -Paquete 1_seguridad -Accion Revisar     # solo lectura: la base de .70 debe coincidir con el manifiesto
+.\desplegar_web_70.ps1 -Paquete 1_seguridad -Accion Desplegar   # respalda, copia, verifica hash, informa carpeta de respaldo
+#   Verificar por HTTPS: login OK; usuario con datos sin rrhh NO ve Guardias en Operación ni en /modules/datos/guardias/;
+#   usuario con rrhh sí lo ve; resto de aplicaciones visibles según permisos.
+# Etapa 2: rediseño (se niega a aplicarse si falta la etapa 1)
+.\desplegar_web_70.ps1 -Paquete 2_rediseno -Accion Revisar
+.\desplegar_web_70.ps1 -Paquete 2_rediseno -Accion Desplegar
+#   Verificar por HTTPS: login con panel lateral, Operación (centro de rol), ambos temas, aviso de novedades
+#   + recorrido, colores de estado en Diseño/Estructural/Moldes, Etiquetas SAP.
+
+# Reversión (orden inverso, con la carpeta que informó cada Desplegar)
+.\desplegar_web_70.ps1 -Paquete 2_rediseno -Accion Revertir -Respaldo "\192.168.1.70\C$\Paginas Web\_backup_deploy_2_rediseno_<fecha>"
+.\desplegar_web_70.ps1 -Paquete 1_seguridad -Accion Revertir -Respaldo "\192.168.1.70\C$\Paginas Web\_backup_deploy_1_seguridad_<fecha>"
+```
+
+**Después de publicar:** aceptación operacional (sección anterior) y decisiones de TI pendientes: destino de `datos`/`exportaciones`/`reportes`, permiso de solo consulta para Guardias, integración Git de apisapfaret.
