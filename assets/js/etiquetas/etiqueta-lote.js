@@ -30,9 +30,10 @@
     const DPI = 203;                  // resolucion de la Zebra: el QR del PDF se ajusta a puntos enteros
 
     // Tamanos de pagina (mm). El primero es el predeterminado. "carta" reproduce el PDF de SAP tal cual (sin escalar).
-    // margen = mm libres en cada borde (zona imprimible).
+    // margen = mm libres en cada borde (zona imprimible); mi/md = margen izquierdo/derecho propio del tamano.
+    // Zebra: 13 mm a la izquierda, elegido en la prueba fisica de calibracion (la impresora pierde el borde izquierdo).
     const TAMANOS = {
-        zebra: { nombre: 'Zebra 145 × 168 mm (predeterminado)', ancho: 145, alto: 168, margen: 3 },
+        zebra: { nombre: 'Zebra 145 × 168 mm (predeterminado)', ancho: 145, alto: 168, margen: 3, mi: 13, md: 3 },
         carta: { nombre: 'Carta (igual a SAP)', ancho: 215.9, alto: 279.4, exacto: true },
         '4x6': { nombre: '4 × 6 in vertical (101,6 × 152,4 mm)', ancho: 101.6, alto: 152.4 },
         '6x4': { nombre: '6 × 4 in horizontal (152,4 × 101,6 mm)', ancho: 152.4, alto: 101.6 },

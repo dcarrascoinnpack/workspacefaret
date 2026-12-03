@@ -144,8 +144,15 @@ En la primera impresión en la Zebra **se perdió una parte del lado izquierdo**
   - Verificado en todas: medidas exactas, ningún texto ni QR fuera de ese rango, marcas sin tocar el contenido y QR leído a 203 dpi.
 - **Cómo leer la prueba.** El primer número de la regla que aparece impreso a la izquierda indica cuántos mm corta la impresora. Con eso se fija el margen izquierdo (corte + 2 o 3 mm de holgura), o el desplazamiento si sobra espacio a la derecha.
 
-## Pendiente del usuario antes de publicar
+## Ajuste elegido (2026-12-03)
 
-- Imprimir las muestras `Calibracion_145x168_derecha_*.pdf` en «Tamaño real / 100 %».
-- Leer en las reglas cuánto corta la impresora a la izquierda (y a la derecha, si corta algo).
-- Con ese dato se fija el ajuste predeterminado del módulo antes de publicar.
+- El usuario eligió la muestra **`Calibracion_145x168_derecha_10mm.pdf`**: margen izquierdo **13 mm**, derecho **3 mm**, sin desplazamiento.
+- Es el predeterminado del tamaño Zebra (`TAMANOS.zebra`: `mi: 13, md: 3`). El contenido ocupa de 13 a 142 mm, con una escala del 67 %.
+- «Restablecer» vuelve a 13 / 3 / 0. Al cambiar de tamaño, cada tamaño parte con sus propios márgenes; los demás siguen con 2–3 mm.
+- Un navegador que ya guardó otro ajuste lo conserva; basta con pulsar «Restablecer» una vez.
+- Las muestras `Zebra_145x168_*` se regeneraron con este ajuste. Verificado: medidas exactas, texto y QR entre 13,4 y 141,5 mm, sin recortes, y QR leído a 203 dpi en todas.
+
+## Pendiente antes de publicar
+
+- Una última impresión física de `muestras/Zebra_145x168_*.pdf` para confirmar el resultado sin las marcas.
+- Autorización expresa para desplegar: API .161 primero y después web .70.

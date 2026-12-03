@@ -213,12 +213,18 @@
             t.ancho = numero('etAncho', 30, 300, base.ancho);
             t.alto = numero('etAlto', 30, 400, base.alto);
         }
-        const margen = base.margen != null ? base.margen : 2;
-        t.mi = numero('etMi', 0, 40, margen);
-        t.md = numero('etMd', 0, 40, margen);
+        const m = margenes(base);
+        t.mi = numero('etMi', 0, 40, m.mi);
+        t.md = numero('etMd', 0, 40, m.md);
         t.dx = numero('etDx', -30, 30, 0);
         t.marcas = $('etMarcas').checked;
         return t;
+    }
+
+    // Margenes predeterminados del tamano (izq./der.).
+    function margenes(t) {
+        const m = t.margen != null ? t.margen : 2;
+        return { mi: t.mi != null ? t.mi : m, md: t.md != null ? t.md : m };
     }
 
     function guardarTamano() {
@@ -239,19 +245,19 @@
         sel.value = E.TAMANOS[g.id] ? g.id : PREDETERMINADO;
         $('etAncho').value = g.ancho || E.TAMANOS.personalizado.ancho;
         $('etAlto').value = g.alto || E.TAMANOS.personalizado.alto;
-        const margen = E.TAMANOS[sel.value].margen != null ? E.TAMANOS[sel.value].margen : 2;
-        $('etMi').value = g.mi != null && g.mi !== '' ? g.mi : margen;
-        $('etMd').value = g.md != null && g.md !== '' ? g.md : margen;
+        const m = margenes(E.TAMANOS[sel.value]);
+        $('etMi').value = g.mi != null && g.mi !== '' ? g.mi : m.mi;
+        $('etMd').value = g.md != null && g.md !== '' ? g.md : m.md;
         $('etDx').value = g.dx != null && g.dx !== '' ? g.dx : 0;
         $('etMarcas').checked = !!g.marcas;
         $('etMedidas').hidden = sel.value !== 'personalizado';
-        if (Number($('etDx').value) || Number($('etMi').value) !== margen || Number($('etMd').value) !== margen) $('etAjuste').open = true;
+        if (Number($('etDx').value) || Number($('etMi').value) !== m.mi || Number($('etMd').value) !== m.md) $('etAjuste').open = true;
     }
 
     function restablecerAjuste() {
         const base = E.TAMANOS[$('etTamano').value] || E.TAMANOS[PREDETERMINADO];
-        const margen = base.margen != null ? base.margen : 2;
-        $('etMi').value = margen; $('etMd').value = margen; $('etDx').value = 0; $('etMarcas').checked = false;
+        const m = margenes(base);
+        $('etMi').value = m.mi; $('etMd').value = m.md; $('etDx').value = 0; $('etMarcas').checked = false;
         guardarTamano();
         pintarPreview();
     }
@@ -403,6 +409,8 @@
 
         $('etTamano').addEventListener('change', () => {
             $('etMedidas').hidden = $('etTamano').value !== 'personalizado';
+            const m = margenes(E.TAMANOS[$('etTamano').value] || E.TAMANOS[PREDETERMINADO]);
+            $('etMi').value = m.mi; $('etMd').value = m.md;   // cada tamano parte con sus propios margenes
             guardarTamano();
             pintarPreview();
         });

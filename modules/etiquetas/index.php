@@ -5,7 +5,7 @@ requireModuleAccess('etiquetas_sap');
 ob_start();
 ?>
 
-<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261204">
+<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261205">
 
 <section class="hero admin-hero">
     <div>
@@ -105,8 +105,8 @@ ob_start();
 window.ETIQUETAS_CONFIG = { usuario: <?= json_encode((string) (currentUser()['nombre'] ?? ''), JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?> };
 </script>
 <script src="/assets/vendor/qrcode-generator/qrcode.js?v=2.0.4"></script>
-<script src="/assets/js/etiquetas/etiqueta-lote.js?v=20261204"></script>
-<script src="/assets/js/etiquetas/etiquetas.js?v=20261204"></script>
+<script src="/assets/js/etiquetas/etiqueta-lote.js?v=20261205"></script>
+<script src="/assets/js/etiquetas/etiquetas.js?v=20261205"></script>
 
 <?php
 $contenido = ob_get_clean();
