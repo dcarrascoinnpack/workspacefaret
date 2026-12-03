@@ -2257,3 +2257,4 @@ body { font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-fon
 .ws-vacio p { color: var(--muted); margin-top: 2px; }
 .ws-inicio .home-modulo { margin-top: 16px; }
 @media (max-width: 1100px) { .ws-dos-columnas { grid-template-columns: minmax(0, 1fr); } }
+.btn-secondary[hidden], .btn-primary[hidden] { display: none; }

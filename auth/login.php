@@ -59,11 +59,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Iniciar sesión — Workspace Faret</title>
     <link rel="icon" type="image/png" href="/assets/img/welcome/logo-workspace-faret.png">
-    <link rel="stylesheet" href="/assets/css/auth/auth.css">
+    <script>try { var t = localStorage.getItem('workspace-theme'); if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t); } catch (e) {}</script>
+    <link rel="stylesheet" href="/assets/css/auth/auth.css?v=20261210">
 </head>
 
-<body>
+<body class="auth-split">
 
+    <aside class="auth-lado">
+        <div class="auth-lado-marca">Workspace<small>FARET · INNPACK</small></div>
+        <div>
+            <h2>Un solo lugar para operar.</h2>
+            <p>Logística, calidad, planificación, SAP y formularios corporativos, con acceso según tu rol.</p>
+        </div>
+        <small>Uso interno de FARET e INNPACK.</small>
+    </aside>
+
+    <main class="auth-form-lado">
     <div class="auth-card">
 
         <div class="auth-logos">
@@ -103,6 +114,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <a href="/modules/welcome/" class="auth-link">Volver al inicio</a>
 
     </div>
+    </main>
 
     <script src="/assets/js/auth/password-toggle.js"></script>
 

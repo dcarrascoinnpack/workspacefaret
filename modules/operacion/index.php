@@ -139,74 +139,70 @@ if ($verMejoraContinua && $misNc > 0) {
 $areas = aplicacionesVisibles();
 
 $novedades = obtenerNovedadesActivas(5, $usuario);
+
+// Acciones frecuentes: salen del mismo registro, ya filtradas por permiso. Máximo 8.
+$accionesFrecuentes = [];
+foreach ($areas as $app) {
+    foreach ($app['acciones'] as $accion) {
+        $accionesFrecuentes[] = $accion;
+    }
+}
+$accionesFrecuentes = array_slice($accionesFrecuentes, 0, 8);
+
+$meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+$dias = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+$fechaLarga = $dias[(int) date('w')] . ', ' . (int) date('j') . ' de ' . $meses[(int) date('n') - 1] . ' de ' . date('Y');
+$rolEtiqueta = obtenerRolesCatalogo()[$usuario['rol']] ?? '';
+$primerNombre = explode(' ', trim($nombreUsuarioActual))[0];
+$hayGraficos = $verDesarrollo || $verMejoraContinua || $verRecorridos || $verMoldes;
 ?>
 
-<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css">
+<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261210">
 
-<div class="page">
+<div class="ws-inicio">
 
-    <section class="home-greeting">
+    <header class="ws-cabecera">
         <div>
-            <h1><?= htmlspecialchars($saludo) ?>, <?= htmlspecialchars($nombreUsuarioActual) ?></h1>
-            <p>Este es el resumen de tus módulos y pendientes.</p>
+            <h1><?= htmlspecialchars($saludo) ?>, <?= htmlspecialchars($primerNombre) ?></h1>
+            <p><?= htmlspecialchars($fechaLarga) ?><?= $rolEtiqueta !== '' ? ' · ' . htmlspecialchars($rolEtiqueta) : '' ?></p>
+        </div>
+    </header>
+
+    <?php if (empty($areas)): ?>
+        <div class="ws-vacio" data-recorrido="apps">
+            <i class="bi bi-door-open"></i>
+            <div>
+                <strong>Tu cuenta está lista, pero aún no tienes módulos asignados.</strong>
+                <p>Pide a Soporte TI el acceso a las herramientas de tu área. Mientras tanto puedes revisar las comunicaciones y tu perfil.</p>
+            </div>
+            <a class="btn-secondary" href="/modules/perfil/"><i class="bi bi-person-circle"></i> Mi perfil</a>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!empty($kpis)): ?>
+    <section class="ws-seccion" data-recorrido="indicadores">
+        <h2><i class="bi bi-bell"></i> Requiere tu atención</h2>
+        <div class="ws-cues">
+            <?php foreach ($kpis as $kpi): ?>
+                <a class="ws-cue" style="--kpi-color:<?= htmlspecialchars($kpi['color']) ?>;" href="<?= htmlspecialchars($kpi['url']) ?>">
+                    <span class="ws-cue-titulo"><?= htmlspecialchars($kpi['titulo']) ?></span>
+                    <strong<?= $kpi['id'] ? ' id="' . htmlspecialchars($kpi['id']) . '"' : '' ?>><?= $kpi['valor'] !== null ? (int) $kpi['valor'] : '-' ?></strong>
+                    <small><i class="bi <?= htmlspecialchars($kpi['icono']) ?>"></i><?= htmlspecialchars($kpi['desc']) ?></small>
+                </a>
+            <?php endforeach; ?>
+
+            <?php if ($verDesarrollo): ?>
+                <a class="ws-cue" id="cardMisPendientesDesarrollo" href="/modules/formularios/desarrollo/" style="--kpi-color:#2563eb; display:none;">
+                    <span class="ws-cue-titulo">Mis solicitudes asignadas</span>
+                    <strong id="misPendientesDesarrollo">-</strong>
+                    <small><i class="bi bi-person-check-fill"></i>Editor asignado: tú</small>
+                </a>
+            <?php endif; ?>
         </div>
     </section>
+    <?php endif; ?>
 
-    <section class="section">
-        <div class="section-header">
-            <div class="section-title">
-                <h2><i class="bi bi-megaphone-fill"></i> Novedades del Portal</h2>
-                <p>Comunicados y actualizaciones publicadas por administración.</p>
-            </div>
-        </div>
-
-        <?php if (!empty($novedades)): ?>
-            <div class="novedades-grid">
-                <?php foreach ($novedades as $i => $novedad):
-                    $destacada = $i === 0;
-                    $cuerpo = $novedad['cuerpo'];
-                    $limite = $destacada ? 320 : 160;
-                    $esLarga = mb_strlen($cuerpo) > $limite;
-                    $preview = $esLarga ? mb_substr($cuerpo, 0, $limite) . '…' : $cuerpo;
-                    $resto = $esLarga ? mb_substr($cuerpo, $limite) : '';
-                ?>
-                    <article class="novedad-card<?= $destacada ? ' novedad-card-destacada' : '' ?>">
-                        <?php if ($destacada): ?>
-                            <span class="novedad-card-badge"><i class="bi bi-stars"></i> Más reciente</span>
-                        <?php endif; ?>
-                        <div class="novedad-card-icono"><i class="bi bi-megaphone-fill"></i></div>
-                        <div class="novedad-card-meta">
-                            <i class="bi bi-calendar3"></i>
-                            <?= htmlspecialchars(date('d-m-Y H:i', strtotime($novedad['creado_en']))) ?>
-                            <?php if (!empty($novedad['autor'])): ?>
-                                · <?= htmlspecialchars($novedad['autor']) ?>
-                            <?php endif; ?>
-                        </div>
-                        <h4><?= htmlspecialchars($novedad['titulo']) ?></h4>
-                        <p><?= nl2br(htmlspecialchars($preview)) ?></p>
-                        <?php if ($esLarga): ?>
-                            <details>
-                                <summary>Leer más</summary>
-                                <p><?= nl2br(htmlspecialchars($resto)) ?></p>
-                            </details>
-                        <?php endif; ?>
-                    </article>
-                <?php endforeach; ?>
-            </div>
-        <?php else: ?>
-            <div class="novedades-empty">
-                <i class="bi bi-megaphone"></i>
-                <span>Sin novedades</span>
-            </div>
-        <?php endif; ?>
-    </section>
-
-    <section class="section" id="seccionAlertas" style="<?= empty($alertas) ? 'display:none;' : '' ?>">
-        <div class="section-header">
-            <div class="section-title">
-                <h2><i class="bi bi-bell-fill"></i> Requiere tu atención</h2>
-            </div>
-        </div>
+    <section class="ws-seccion" id="seccionAlertas" style="<?= empty($alertas) ? 'display:none;' : '' ?>">
         <div class="home-alerts" id="listaAlertas">
             <?php foreach ($alertas as $alerta): ?>
                 <a class="home-alert home-alert-<?= htmlspecialchars($alerta['nivel']) ?>" href="<?= htmlspecialchars($alerta['url']) ?>">
@@ -217,36 +213,41 @@ $novedades = obtenerNovedadesActivas(5, $usuario);
         </div>
     </section>
 
-    <?php if (!empty($kpis) || $verDesarrollo): ?>
-    <section class="section">
-        <div class="admin-kpi-grid">
-            <?php foreach ($kpis as $kpi): ?>
-                <a class="admin-kpi-card admin-kpi-card-link" style="--kpi-color:<?= htmlspecialchars($kpi['color']) ?>;" href="<?= htmlspecialchars($kpi['url']) ?>">
-                    <span><i class="bi <?= htmlspecialchars($kpi['icono']) ?>"></i><?= htmlspecialchars($kpi['titulo']) ?></span>
-                    <strong<?= $kpi['id'] ? ' id="' . htmlspecialchars($kpi['id']) . '"' : '' ?>><?= $kpi['valor'] !== null ? (int) $kpi['valor'] : '-' ?></strong>
-                    <small><?= htmlspecialchars($kpi['desc']) ?></small>
+    <?php if (!empty($areas)): ?>
+    <section class="ws-seccion" data-recorrido="apps">
+        <h2><i class="bi bi-grid"></i> Mis aplicaciones</h2>
+        <div class="ws-apps">
+            <?php foreach ($areas as $area): ?>
+                <a class="ws-app" href="<?= htmlspecialchars($area['url']) ?>">
+                    <span class="ws-app-icono"><i class="bi <?= htmlspecialchars($area['icono']) ?>"></i></span>
+                    <span>
+                        <strong><?= htmlspecialchars($area['titulo']) ?></strong>
+                        <small><?= htmlspecialchars($area['descripcion']) ?></small>
+                    </span>
                 </a>
             <?php endforeach; ?>
-
-            <?php if ($verDesarrollo): ?>
-                <a class="admin-kpi-card admin-kpi-card-link" id="cardMisPendientesDesarrollo" href="/modules/formularios/desarrollo/" style="--kpi-color:#2563eb; display:none;">
-                    <span><i class="bi bi-person-check-fill"></i>Mis solicitudes asignadas</span>
-                    <strong id="misPendientesDesarrollo">-</strong>
-                    <small>Editor asignado: tú</small>
-                </a>
-            <?php endif; ?>
         </div>
     </section>
     <?php endif; ?>
 
-    <?php if ($verDesarrollo || $verMejoraContinua || $verRecorridos || $verMoldes): ?>
-    <section class="section">
-        <div class="section-header">
-            <div class="section-title">
-                <h2>Mis módulos</h2>
-                <p>Resumen ejecutivo de los módulos a los que tienes acceso.</p>
-            </div>
+    <?php if (!empty($accionesFrecuentes)): ?>
+    <section class="ws-seccion" data-recorrido="acciones">
+        <h2><i class="bi bi-lightning-charge"></i> Acciones frecuentes</h2>
+        <div class="ws-acciones">
+            <?php foreach ($accionesFrecuentes as $accion): ?>
+                <a class="ws-accion" href="<?= htmlspecialchars($accion['url']) ?>"<?= !empty($accion['externo']) ? ' target="_blank" rel="noopener"' : '' ?>>
+                    <i class="bi <?= htmlspecialchars($accion['icono'] ?? 'bi-arrow-right-circle') ?>"></i>
+                    <span><?= htmlspecialchars($accion['titulo']) ?></span>
+                    <i class="bi <?= !empty($accion['externo']) ? 'bi-box-arrow-up-right' : 'bi-arrow-right-short' ?> ws-accion-flecha"></i>
+                </a>
+            <?php endforeach; ?>
         </div>
+    </section>
+    <?php endif; ?>
+
+    <?php if ($hayGraficos): ?>
+    <section class="ws-seccion" data-recorrido="resumen">
+        <h2><i class="bi bi-bar-chart"></i> Resumen de mis módulos</h2>
 
         <?php if ($verDesarrollo): ?>
         <div class="home-modulo">
@@ -329,26 +330,51 @@ $novedades = obtenerNovedadesActivas(5, $usuario);
     </section>
     <?php endif; ?>
 
-    <?php if (!empty($areas)): ?>
-    <section class="section">
-        <div class="section-header">
-            <div class="section-title">
-                <h2>Accesos rápidos</h2>
+    <div class="ws-dos-columnas ws-seccion">
+        <section class="ws-panel" data-recorrido="comunicados">
+            <header><i class="bi bi-megaphone"></i> Comunicaciones</header>
+            <?php if (!empty($novedades)): ?>
+                <ul class="ws-lista">
+                    <?php foreach ($novedades as $novedad):
+                        $cuerpo = $novedad['cuerpo'];
+                        $esLarga = mb_strlen($cuerpo) > 220;
+                        $preview = $esLarga ? mb_substr($cuerpo, 0, 220) . '…' : $cuerpo;
+                        $resto = $esLarga ? mb_substr($cuerpo, 220) : '';
+                    ?>
+                        <li>
+                            <div>
+                                <strong><?= htmlspecialchars($novedad['titulo']) ?></strong>
+                                <p><?= nl2br(htmlspecialchars($preview)) ?></p>
+                                <?php if ($esLarga): ?>
+                                    <details>
+                                        <summary>Leer más</summary>
+                                        <p><?= nl2br(htmlspecialchars($resto)) ?></p>
+                                    </details>
+                                <?php endif; ?>
+                            </div>
+                            <span class="ws-lista-meta">
+                                <?= htmlspecialchars(date('d-m-Y', strtotime($novedad['creado_en']))) ?>
+                                <?php if (!empty($novedad['autor'])): ?><br><?= htmlspecialchars($novedad['autor']) ?><?php endif; ?>
+                            </span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+            <?php else: ?>
+                <p class="ws-panel-vacio"><i class="bi bi-megaphone"></i> No hay comunicaciones vigentes.</p>
+            <?php endif; ?>
+        </section>
+
+        <section class="ws-panel">
+            <header><i class="bi bi-life-preserver"></i> Soporte y ayuda</header>
+            <div class="ws-panel-cuerpo">
+                <p>¿Necesitas acceso a otro módulo o tienes un problema con el portal? Contacta a Soporte TI.</p>
+                <div class="ws-panel-botones">
+                    <button type="button" class="btn-secondary" id="wsVerNovedades" hidden><i class="bi bi-stars"></i> Novedades y recorrido</button>
+                    <a class="btn-secondary" href="/modules/perfil/"><i class="bi bi-person-circle"></i> Mi perfil</a>
+                </div>
             </div>
-        </div>
-        <div class="home-quicklinks">
-            <?php foreach ($areas as $area): ?>
-                <a class="home-quicklink" href="<?= htmlspecialchars($area['url']) ?>">
-                    <div class="home-quicklink-icon"><i class="bi <?= htmlspecialchars($area['icono']) ?>"></i></div>
-                    <div>
-                        <strong><?= htmlspecialchars($area['titulo']) ?></strong>
-                        <span><?= htmlspecialchars($area['descripcion']) ?></span>
-                    </div>
-                </a>
-            <?php endforeach; ?>
-        </div>
-    </section>
-    <?php endif; ?>
+        </section>
+    </div>
 
 </div>
 
