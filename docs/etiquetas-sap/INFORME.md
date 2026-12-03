@@ -1,6 +1,8 @@
 # Etiquetas SAP — informe de desarrollo (2026-12-03)
 
-Estado: **desarrollado, probado y listo para publicar. NO publicado.** Falta que el usuario revise el resultado visual, pruebe la impresión en la Zebra y confirme el tamaño.
+Estado: **desarrollado, probado y listo para publicar. NO publicado.** Falta la validación física de la impresión en la Zebra.
+
+**Actualización 2026-12-03 (tamaño Zebra confirmado por el usuario).** La etiqueta mide 145 × 168 mm, vertical (0°), en etiquetas con espacios. Ese es ahora el tamaño predeterminado, en lugar de Carta. Ver la sección «Formato Zebra 145 × 168 mm».
 
 ## Qué hace
 
@@ -20,11 +22,47 @@ Módulo `modules/etiquetas/` (clave `etiquetas_sap`). Busca un **lote** o un **p
   - Unidad en mayúsculas.
   - Fecha `dd/mm/aaaa`.
 - **Tamaño configurable.** Se recuerda en el navegador:
-  - Carta (predeterminado): coordenadas idénticas al PDF de SAP, sin escalar.
+  - **Zebra 145 × 168 mm (predeterminado).**
+  - Carta: coordenadas idénticas al PDF de SAP, sin escalar.
   - 4×6 in vertical, 6×4 in horizontal y 4×3 in.
   - Personalizado (mm).
   - Los tamaños distintos de carta escalan el contenido para que quepa, centrado.
-- **Tamaño de la Zebra.** FPS-WEB no lo resuelve: sus etiquetas estándar (`Imprimir.aspx.vb`, `PrintStandardLabel`) salen en carta horizontal (rdlc de 27,94 × 21,59 cm). Por eso el tamaño queda configurable y **se debe confirmar con el usuario antes de publicar**.
+- **Tamaño de la Zebra.** FPS-WEB no lo resolvía: sus etiquetas estándar (`Imprimir.aspx.vb`, `PrintStandardLabel`) salen en carta horizontal (rdlc de 27,94 × 21,59 cm). El usuario confirmó 145 × 168 mm el 2026-12-03.
+
+## Formato Zebra 145 × 168 mm
+
+- **Página.** El PDF mide exactamente 145 × 168 mm (411,02 × 476,22 pt), con una página por etiqueta. Lleva `PrintScaling=None`, para que el diálogo proponga «Tamaño real / 100 %».
+- **Escala.** El diseño de SAP se escala de forma uniforme, sin deformar (≈ 0,724), y se centra dentro de un margen imprimible de 3 mm.
+  - El diseño original es más ancho que alto, así que el ancho manda: el contenido ocupa los 139 mm útiles de ancho y quedan ≈ 22 mm libres arriba y abajo.
+  - Agrandarlo más exigiría deformarlo o cambiar el diseño de SAP.
+- **Ningún texto se corta.** Cada campo tiene su espacio; si el texto no cabe, primero se reduce la letra y, donde corresponde, se reparte en más líneas:
+  - proveedor: hasta 2 líneas;
+  - descripción: hasta 3 líneas;
+  - atributos: bajo el QR usan el ancho completo.
+  - Recortar queda solo como último recurso, con un aviso en pantalla; con los datos reales de SAP no ocurre.
+- **QR.**
+  - Cuadrado y con zona de silencio estándar de 4 módulos.
+  - En el PDF cada módulo mide un número entero de puntos de la impresora a 203 dpi, y su origen cae sobre la grilla de puntos, para que los bordes salgan nítidos.
+- **Pruebas** (`docs/etiquetas-sap/muestras/Zebra_145x168_*`), con datos reales de SAP:
+
+  | Pre-ingreso | Empresa | Caso |
+  |---|---|---|
+  | 283 | FARET | descripción de 92 caracteres |
+  | 1249 | FARET | cantidad 7.908.059.330,00 |
+  | 2851 | FARET | proveedor de 55 caracteres |
+  | 4996 | FARET | atributo de 50 caracteres |
+  | 3745 | FARET | atributo 3 de 43 caracteres |
+  | 5781 | FARET | caso normal |
+  | 1717 | INNPACK | código de 27 caracteres |
+  | 5677 | INNPACK | 21 etiquetas |
+
+  Además, el pre-ingreso 283 completo (475 etiquetas) desde la pantalla.
+- **Verificación automática de todos los PDF:**
+  - medidas exactas en cada página;
+  - páginas = etiquetas;
+  - ningún texto fuera del margen ni sobre el QR;
+  - QR cuadrado y leído a 203 dpi en todas las páginas revisadas (49 de 49).
+  - Sobre 475 etiquetas aparece primero la confirmación de cantidad (más de 300).
 
 ## Arquitectura
 
@@ -60,7 +98,7 @@ Navegador ──> modules/etiquetas/buscar.php ──(X-Api-Key, solo servidor)�
 | QR leído a 203 dpi (resolución Zebra) en carta, 4×6 y 6×4 | `S792010468` en los 3 |
 | Campos frente a FPS-WEB | Mismos datos del UDO. FPS usa el stock actual (OBBQ) si existe; aquí se usa la cantidad original del pre-ingreso, por decisión del usuario |
 
-Muestras para la revisión: `docs/etiquetas-sap/muestras/` (PDF en 3 tamaños, capturas de pantalla y superposición).
+Muestras para la revisión: `docs/etiquetas-sap/muestras/`. Están los PDF Zebra 145 × 168 mm de FARET e INNPACK para imprimir directo, el PDF Carta, capturas de pantalla y la superposición con el original.
 
 ## Publicación (NO ejecutada; requiere autorización expresa)
 
@@ -88,6 +126,7 @@ Muestras para la revisión: `docs/etiquetas-sap/muestras/` (PDF en 3 tamaños, c
 
 ## Pendiente del usuario antes de publicar
 
-- Revisar el resultado visual (pantalla y muestras).
-- Hacer una prueba de impresión en la Zebra.
-- **Confirmar el tamaño de etiqueta.** Si la Zebra usa un rollo fijo (por ejemplo 4×6), se puede dejar como predeterminado antes de publicar.
+- Imprimir las muestras `Zebra_145x168_*.pdf` en la Zebra, en «Tamaño real / 100 %», y validar físicamente:
+  - centrado;
+  - márgenes;
+  - lectura del QR con la pistola.

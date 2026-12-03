@@ -7,6 +7,7 @@
     const VENDOR_PDF = '/assets/vendor/jspdf/jspdf.umd.min.js?v=4.2.1';
     const CLAVE_TAMANO = 'etiquetas-sap-tamano';
     const AVISO_MUCHAS = 300;
+    const PREDETERMINADO = 'zebra';   // rollo de la Zebra: 145 x 168 mm
 
     const $ = id => document.getElementById(id);
     const estado = { modo: 'lote', modoManual: false, etiquetas: [], seleccion: new Set(), foco: null, buscando: false, origen: '' };
@@ -199,7 +200,7 @@
     // ---------- Tamano y vista previa ----------
     function tamanoActual() {
         const id = $('etTamano').value;
-        const base = E.TAMANOS[id] || E.TAMANOS.carta;
+        const base = E.TAMANOS[id] || E.TAMANOS[PREDETERMINADO];
         if (id !== 'personalizado') return base;
         const ancho = parseFloat($('etAncho').value);
         const alto = parseFloat($('etAlto').value);
@@ -221,7 +222,7 @@
         Object.entries(E.TAMANOS).forEach(([id, t]) => sel.appendChild(el('option', { value: id, text: t.nombre })));
         let guardado = null;
         try { guardado = JSON.parse(localStorage.getItem(CLAVE_TAMANO) || 'null'); } catch (e) { guardado = null; }
-        sel.value = guardado && E.TAMANOS[guardado.id] ? guardado.id : 'carta';
+        sel.value = guardado && E.TAMANOS[guardado.id] ? guardado.id : PREDETERMINADO;
         $('etAncho').value = guardado && guardado.ancho ? guardado.ancho : E.TAMANOS.personalizado.ancho;
         $('etAlto').value = guardado && guardado.alto ? guardado.alto : E.TAMANOS.personalizado.alto;
         $('etMedidas').hidden = sel.value !== 'personalizado';
@@ -280,7 +281,7 @@
         $('etEstado').textContent = 'Generando ' + lista.length + (lista.length === 1 ? ' etiqueta…' : ' etiquetas…');
         try {
             await cargarJsPdf();
-            const doc = E.crearPdf(lista, tamanoActual(), {
+            const { doc, recortes } = E.crearPdf(lista, tamanoActual(), {
                 titulo: lista.length === 1 ? 'Etiqueta lote ' + lista[0].lote : 'Etiquetas ' + estado.origen,
                 usuario: (window.ETIQUETAS_CONFIG || {}).usuario
             });
@@ -290,11 +291,12 @@
                 if (ventana) ventana.location.href = url;
                 else window.location.href = url;
                 setTimeout(() => URL.revokeObjectURL(url), 60000);
-                $('etEstado').textContent = 'Listo: se abrió el PDF con el diálogo de impresión. Elige la impresora Zebra.';
+                $('etEstado').textContent = 'Listo: elige la impresora Zebra e imprime en «Tamaño real» (100 %), sin «Ajustar».';
             } else {
                 doc.save(nombreArchivo(lista));
                 $('etEstado').textContent = 'PDF descargado (' + lista.length + (lista.length === 1 ? ' etiqueta).' : ' etiquetas).');
             }
+            if (recortes.length) alerta('Texto demasiado largo para este tamaño, se recortó: ' + recortes.slice(0, 3).join(' · '), 'warning');
         } catch (err) {
             if (ventana) ventana.close();
             alerta(err.message || 'No se pudo generar el PDF.');

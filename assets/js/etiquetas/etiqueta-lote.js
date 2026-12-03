@@ -1,5 +1,7 @@
 // Etiquetas SAP: plantilla de la etiqueta de lote (pre-ingreso de lotes de SAP).
 // Replica el formato "Etiqueta Lote" de SAP (Crystal, carta vertical): coordenadas en puntos tomadas del PDF original.
+// En otros tamanos el diseno se escala de forma uniforme (sin deformar) y se centra dentro del margen imprimible.
+// Ningun texto se corta: si no cabe, se reduce la letra o se reparte en mas lineas dentro de su espacio.
 // Una sola rutina de dibujo con dos destinos: canvas (vista previa) y jsPDF (impresion), para que se vea igual en ambos.
 // El QR contiene SOLO el numero de lote. Depende de /assets/vendor/qrcode-generator/qrcode.js (global qrcode).
 (function () {
@@ -7,25 +9,30 @@
 
     // Diseno en puntos sobre la pagina carta del original (612 x 792). "top" = borde superior del texto.
     const D = {
-        caja: { x: 40, y: 26, w: 550, h: 462 },           // zona con contenido (para escalar a otros tamanos)
-        lote: { cx: 210, top: 33, size: 35.8, bold: true },
-        oc: { x: 46, top: 89.7, size: 19.7, bold: true },
-        proveedor: { x: 46, top: 114.4, size: 17.9, ancho: 284 },
-        articulo: { x: 46, top: 152.4, size: 19.7, bold: true },
-        descripcion: { x: 46, top: 180.4, size: 16.1, ancho: 262, salto: 21.2, lineas: 2 },
-        cantidad: { cx: 189, top: 245.2, size: 43, bold: true },
-        unidad: { cx: 184, top: 291.3, size: 16.1 },
-        datos: { x: 46, tops: [316.7, 340.5, 364.3, 388.1, 411.9], size: 17.9, ancho: 300 },
-        qr: { x: 352.6, y: 81, lado: 230.6, margen: 2 },
+        caja: { x: 42, y: 28, w: 546, h: 458 },           // zona con contenido (para escalar a otros tamanos)
+        // ancho = espacio maximo; lineas/alto = cuantas lineas caben; min = letra minima antes de recortar.
+        lote: { cx: 210, top: 33, size: 35.8, bold: true, ancho: 330, min: 14 },
+        oc: { x: 46, top: 89.7, size: 19.7, bold: true, ancho: 300, min: 10 },
+        proveedor: { x: 46, top: 114.4, size: 17.9, ancho: 300, lineas: 2, alto: 36, min: 8 },
+        articulo: { x: 46, top: 152.4, size: 19.7, bold: true, ancho: 300, min: 9 },
+        descripcion: { x: 46, top: 180.4, size: 16.1, ancho: 262, lineas: 3, alto: 66, min: 8 },
+        cantidad: { cx: 189, top: 245.2, size: 43, bold: true, ancho: 290, min: 16 },
+        unidad: { cx: 184, top: 291.3, size: 16.1, ancho: 280, min: 8 },
+        datos: { x: 46, tops: [316.7, 340.5, 364.3, 388.1, 411.9], size: 17.9, ancho: 536, min: 8 },   // bajo el QR: ancho completo
+        qr: { x: 352.6, y: 81, lado: 230.6, margen: 4 },   // zona de silencio estandar de 4 modulos
         marco: { x: 43.7, y: 448.3, w: 542.2, h: 35.4, grosor: 1 },
         marcoTitulo: { x: 46, top: 453.8, size: 10.5, bold: true, texto: 'Condiciones de almacenamiento:' },
         marcoTexto: { x: 67, top: 467.7, size: 12.2, bold: true, texto: 'Mantener a temperatura ambiente, protegido del sol, lluvia, polvo y humedad.' }
     };
     const ASCENSO = 0.905;            // Arial/Helvetica: linea base = borde superior + 0,905 x tamano
     const MM = 72 / 25.4;
+    const SALTO = 1.317;              // interlineado del original (21,2 / 16,1)
+    const DPI = 203;                  // resolucion de la Zebra: el QR del PDF se ajusta a puntos enteros
 
-    // Tamanos de pagina (mm). "carta" reproduce el PDF de SAP tal cual (sin escalar).
+    // Tamanos de pagina (mm). El primero es el predeterminado. "carta" reproduce el PDF de SAP tal cual (sin escalar).
+    // margen = mm libres en cada borde (zona imprimible).
     const TAMANOS = {
+        zebra: { nombre: 'Zebra 145 × 168 mm (predeterminado)', ancho: 145, alto: 168, margen: 3 },
         carta: { nombre: 'Carta (igual a SAP)', ancho: 215.9, alto: 279.4, exacto: true },
         '4x6': { nombre: '4 × 6 in vertical (101,6 × 152,4 mm)', ancho: 101.6, alto: 152.4 },
         '6x4': { nombre: '6 × 4 in horizontal (152,4 × 101,6 mm)', ancho: 152.4, alto: 101.6 },
@@ -73,6 +80,35 @@
         return s;
     }
 
+    // Parte en lineas por palabras; null si alguna palabra no cabe sola en el ancho.
+    function lineasSinCorte(t, ancho, medir) {
+        const lineas = [];
+        let actual = '';
+        for (const p of t.split(/\s+/).filter(Boolean)) {
+            if (medir(p) > ancho) return null;
+            const prueba = actual ? actual + ' ' + p : p;
+            if (medir(prueba) <= ancho) actual = prueba;
+            else { lineas.push(actual); actual = p; }
+        }
+        if (actual) lineas.push(actual);
+        return lineas;
+    }
+
+    // Busca la letra mas grande (desde la del diseno hasta cfg.min) con la que el texto cabe completo en sus lineas.
+    // Solo si ni con la minima cabe, se recorta (ultimo recurso; con los datos reales de SAP no ocurre).
+    function ajustar(t, cfg, medirCon) {
+        const max = cfg.lineas || 1;
+        for (let size = cfg.size; size >= cfg.min; size = Math.round((size - 0.5) * 10) / 10) {
+            const medir = s => medirCon(s, size, !!cfg.bold);
+            const lineas = max === 1 ? (medir(t) <= cfg.ancho ? [t] : null) : lineasSinCorte(t, cfg.ancho, medir);
+            if (lineas && lineas.length <= max && (max === 1 || (lineas.length - 1) * size * SALTO + size <= cfg.alto)) {
+                return { size, lineas, recortado: false };
+            }
+        }
+        const medir = s => medirCon(s, cfg.min, !!cfg.bold);
+        return { size: cfg.min, lineas: partir(t, cfg.ancho, max, medir), recortado: true };
+    }
+
     // Parte en lineas por palabras; la ultima linea se recorta si no cabe.
     function partir(t, ancho, max, medir) {
         const palabras = t.split(/\s+/).filter(Boolean);
@@ -112,26 +148,33 @@
             if (alineado === 'centro') l.texto(texto, cfg.cx, base, cfg.size, !!cfg.bold, 'center');
             else l.texto(texto, cfg.x, base, cfg.size, !!cfg.bold, 'left');
         };
-        const medir = cfg => s => l.medir(s, cfg.size, !!cfg.bold);
+        const recortes = [];
+        // Escribe un campo; las lineas extra se apilan hacia abajo con el interlineado del original.
+        const campo = (cfg, texto, top, alineado) => {
+            if (!texto) return;
+            const a = ajustar(texto, cfg, l.medir);
+            if (a.recortado) recortes.push(texto);
+            a.lineas.forEach((txt, i) => linea(Object.assign({}, cfg, { top: top + i * a.size * SALTO, size: a.size }), txt, alineado));
+        };
 
-        linea(D.lote, t.lote, 'centro');
-        linea(D.oc, t.oc);
-        linea(D.proveedor, recortar(t.proveedor, D.proveedor.ancho, medir(D.proveedor)));
-        linea(D.articulo, t.articulo);
-        partir(t.descripcion, D.descripcion.ancho, D.descripcion.lineas, medir(D.descripcion)).forEach((txt, i) =>
-            linea({ x: D.descripcion.x, top: D.descripcion.top + i * D.descripcion.salto, size: D.descripcion.size }, txt));
-        linea(D.cantidad, t.cantidad, 'centro');
-        linea(D.unidad, t.unidad, 'centro');
-        t.datos.forEach((txt, i) => linea({ x: D.datos.x, top: D.datos.tops[i], size: D.datos.size },
-            recortar(txt, D.datos.ancho, medir(D.datos))));
+        campo(D.lote, t.lote, D.lote.top, 'centro');
+        campo(D.oc, t.oc, D.oc.top);
+        campo(D.proveedor, t.proveedor, D.proveedor.top);
+        campo(D.articulo, t.articulo, D.articulo.top);
+        campo(D.descripcion, t.descripcion, D.descripcion.top);
+        campo(D.cantidad, t.cantidad, D.cantidad.top, 'centro');
+        campo(D.unidad, t.unidad, D.unidad.top, 'centro');
+        t.datos.forEach((txt, i) => campo(D.datos, txt, D.datos.tops[i]));
 
-        // QR: modulos negros en tiras horizontales (menos trazos, nitido en la Zebra).
+        // QR: modulos negros en tiras horizontales; centrado en su cuadro con zona de silencio.
+        // En el PDF el modulo se ajusta a puntos enteros de la impresora (l.modulo), para bordes nitidos.
         if (t.lote) {
             const qr = matrizQr(t.lote);
             const n = qr.getModuleCount();
-            const celda = D.qr.lado / (n + 2 * D.qr.margen);
-            const x0 = D.qr.x + D.qr.margen * celda;
-            const y0 = D.qr.y + D.qr.margen * celda;
+            const ideal = D.qr.lado / (n + 2 * D.qr.margen);
+            const celda = l.modulo ? l.modulo(ideal) : ideal;
+            const x0 = l.alinear ? l.alinear(D.qr.x + (D.qr.lado - n * celda) / 2, 'x') : D.qr.x + (D.qr.lado - n * celda) / 2;
+            const y0 = l.alinear ? l.alinear(D.qr.y + (D.qr.lado - n * celda) / 2, 'y') : D.qr.y + (D.qr.lado - n * celda) / 2;
             for (let f = 0; f < n; f++) {
                 let c = 0;
                 while (c < n) {
@@ -146,12 +189,13 @@
         l.marco(D.marco.x, D.marco.y, D.marco.w, D.marco.h, D.marco.grosor);
         linea(D.marcoTitulo, D.marcoTitulo.texto);
         linea(D.marcoTexto, D.marcoTexto.texto);
+        return recortes;
     }
 
     // Escala y posicion del diseno en una pagina de ancho x alto (pt).
     function colocar(tamano, anchoPt, altoPt) {
         if (tamano && tamano.exacto) return { s: 1, tx: 0, ty: 0 };
-        const m = 6;
+        const m = (tamano && tamano.margen != null ? tamano.margen : 2) * MM;
         const s = Math.min((anchoPt - 2 * m) / D.caja.w, (altoPt - 2 * m) / D.caja.h);
         return { s, tx: (anchoPt - D.caja.w * s) / 2 - D.caja.x * s, ty: (altoPt - D.caja.h * s) / 2 - D.caja.y * s };
     }
@@ -195,6 +239,8 @@
         const altoPt = tamano.alto * MM;
         const doc = new window.jspdf.jsPDF({ unit: 'pt', format: [anchoPt, altoPt], orientation: anchoPt > altoPt ? 'landscape' : 'portrait', compress: true });
         doc.setProperties({ title: textoPdf(meta.titulo || 'Etiquetas'), creator: 'Workspace Faret', author: textoPdf(meta.usuario || 'Workspace Faret') });
+        // Imprimir al 100 %: el dialogo de impresion propone "tamano real" en lugar de "ajustar a la pagina".
+        doc.viewerPreferences({ PrintScaling: 'None', PickTrayByPDFSize: true });
         const p = colocar(tamano, anchoPt, altoPt);
         const X = x => p.tx + x * p.s;
         const Y = y => p.ty + y * p.s;
@@ -212,14 +258,22 @@
                 doc.setFontSize(size);
                 return doc.getTextWidth(textoPdf(s));
             },
-            rect(x, y, w, h) { doc.rect(X(x), Y(y), w * p.s + 0.2, h * p.s + 0.2, 'F'); },   // solape 0,2 pt: sin costuras entre modulos
+            rect(x, y, w, h) { doc.rect(X(x), Y(y), w * p.s + 0.05, h * p.s + 0.05, 'F'); },   // solape minimo: sin costuras
+            // Modulo del QR = numero entero de puntos de la impresora; origen sobre la grilla de puntos.
+            modulo(ideal) { const puntos = Math.max(1, Math.floor(ideal * p.s * DPI / 72)); return puntos * 72 / DPI / p.s; },
+            alinear(v, eje) {
+                const pt = eje === 'x' ? X(v) : Y(v);
+                const ajustado = Math.round(pt * DPI / 72) * 72 / DPI;
+                return (ajustado - (eje === 'x' ? p.tx : p.ty)) / p.s;
+            },
             marco(x, y, w, h, g) { doc.setLineWidth(g * p.s); doc.rect(X(x), Y(y), w * p.s, h * p.s, 'S'); }
         };
+        const recortes = [];
         lista.forEach((e, i) => {
             if (i > 0) doc.addPage([anchoPt, altoPt], anchoPt > altoPt ? 'landscape' : 'portrait');
-            dibujar(lienzo, e);
+            dibujar(lienzo, e).forEach(t => recortes.push(e.lote + ': ' + t));
         });
-        return doc;
+        return { doc, recortes };
     }
 
     window.EtiquetaLote = { TAMANOS, textos, cantidad, fecha, prefijoOc, dibujarCanvas, crearPdf, MM };
