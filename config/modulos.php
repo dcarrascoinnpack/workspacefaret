@@ -6,6 +6,7 @@ return [
     'stock_moldes' => ['label' => 'Stock de Moldes', 'icono' => 'bi-archive'],
     'logistica' => ['label' => 'Logística', 'icono' => 'bi-truck'],
     'insumos' => ['label' => 'Control de Insumos', 'icono' => 'bi-box-seam'],
+    'etiquetas_sap' => ['label' => 'Etiquetas SAP', 'icono' => 'bi-qr-code'],
     'desarrollo' => ['label' => 'Desarrollo', 'icono' => 'bi-palette-fill'],
     'pilas_cartulina' => ['label' => 'Pilas Cartulina Dimensionado', 'icono' => 'bi-layers-fill'],
     'prevencion_riesgos' => ['label' => 'Prevención de Riesgos', 'icono' => 'bi-shield-check'],

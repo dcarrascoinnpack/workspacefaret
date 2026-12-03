@@ -3410,3 +3410,141 @@
     color: #0f172a;
     color-scheme: light;
 }
+/* =========================================================
+   ETIQUETAS SAP (2026-12-03) - modules/etiquetas/
+   Usa los tokens del tema (--card, --text, --border, --primary): sirve en oscuro y claro.
+   ========================================================= */
+.et-panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+.et-lista-col, .et-preview-col, .et-grupo { min-width: 0; }
+
+.et-buscador {
+    display: flex; flex-direction: column; gap: 12px;
+    padding: 20px; border-radius: var(--radius-lg);
+    background: linear-gradient(135deg, var(--primary-soft), transparent 70%), var(--card-soft);
+    border: 1px solid var(--border);
+}
+.et-modos { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--card); border: 1px solid var(--border); align-self: flex-start; }
+.et-modo {
+    border: 0; background: transparent; color: var(--muted); font: inherit; font-weight: 600;
+    padding: 8px 16px; border-radius: 999px; cursor: pointer; display: inline-flex; gap: 8px; align-items: center;
+    transition: background var(--transition), color var(--transition);
+}
+.et-modo:hover { color: var(--text); }
+.et-modo.is-activo { background: var(--primary); color: #fff; box-shadow: 0 6px 18px rgba(37, 99, 235, .35); }
+.et-campo {
+    display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-md);
+    transition: border-color var(--transition), box-shadow var(--transition);
+}
+.et-campo:focus-within { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.et-campo > i { color: var(--muted); font-size: 1.2rem; }
+.et-campo input {
+    flex: 1; min-width: 0; border: 0; outline: none; background: transparent; color: var(--text);
+    font: inherit; font-size: 1.25rem; font-weight: 600; letter-spacing: .02em; padding: 10px 0;
+}
+.et-campo input::placeholder { color: var(--muted-2); font-weight: 400; letter-spacing: 0; }
+.et-ayuda { color: var(--muted); }
+
+.et-panel .admin-alert-warning { background: rgba(245, 158, 11, .12); border: 1px solid rgba(245, 158, 11, .35); color: #fcd34d; }
+
+.et-vacio {
+    display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center;
+    padding: 48px 16px; color: var(--muted); border: 1px dashed var(--border); border-radius: var(--radius-lg);
+}
+.et-vacio[hidden] { display: none; }
+.et-vacio i { font-size: 3rem; color: var(--primary); opacity: .8; }
+.et-vacio strong { color: var(--text); font-size: 1.1rem; }
+
+.et-resultado { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: 20px; align-items: start; }
+.et-resultado[hidden] { display: none; }
+.et-barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 10px; }
+.et-check-todas { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; color: var(--text); cursor: pointer; }
+.et-lista { display: flex; flex-direction: column; gap: 14px; max-height: 70vh; overflow-y: auto; padding-right: 4px; }
+
+.et-grupo { border: 1px solid var(--border); border-radius: var(--radius-md); background: var(--card); overflow: hidden; }
+.et-grupo-cabecera {
+    display: flex; align-items: center; gap: 12px; padding: 12px 14px;
+    background: var(--card-soft); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 1;
+}
+.et-grupo-info { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.et-grupo-info strong { color: var(--text); }
+.et-grupo-meta { color: var(--muted); font-size: .85rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+.et-grupo-total { color: var(--muted); font-size: .85rem; white-space: nowrap; }
+.et-empresa { font-size: .72rem; font-weight: 700; letter-spacing: .05em; padding: 3px 8px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+.et-empresa-innpack { background: rgba(22, 163, 74, .14); color: #22c55e; }
+
+.et-items { display: flex; flex-direction: column; }
+.et-item {
+    display: grid; grid-template-columns: auto minmax(110px, 1fr) minmax(0, 2fr) auto; gap: 12px; align-items: center;
+    padding: 10px 14px; border-bottom: 1px solid var(--border-soft); cursor: pointer; outline: none;
+    transition: background var(--transition);
+}
+.et-item:last-child { border-bottom: 0; }
+.et-item:hover, .et-item:focus-visible { background: var(--primary-soft); }
+.et-item.is-foco { background: var(--primary-soft); box-shadow: inset 3px 0 0 var(--primary); }
+.et-item-check, .et-grupo-check { display: inline-flex; padding: 4px; cursor: pointer; }
+.et-item input[type="checkbox"], .et-grupo-check input, .et-check-todas input { width: 18px; height: 18px; accent-color: var(--primary); cursor: pointer; }
+.et-item-lote, .et-item-articulo, .et-item-cantidad { display: flex; flex-direction: column; min-width: 0; }
+.et-item-lote strong { color: var(--text); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .98rem; letter-spacing: .02em; }
+.et-item-articulo span { color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.et-item small { color: var(--muted); font-size: .78rem; }
+.et-item-cantidad { text-align: right; }
+.et-item-cantidad strong { color: var(--text); font-variant-numeric: tabular-nums; }
+
+.et-preview-col { position: sticky; top: 90px; }
+.et-preview-card {
+    display: flex; flex-direction: column; gap: 14px; padding: 16px;
+    background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card);
+}
+.et-preview-cabecera { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; color: var(--text); }
+.et-papel {
+    padding: 14px; border-radius: var(--radius-md);
+    background: repeating-linear-gradient(45deg, rgba(var(--border-rgb), .10) 0 8px, transparent 8px 16px), var(--card-soft);
+    display: flex; justify-content: center;
+}
+.et-papel canvas { width: 100%; height: auto; background: #fff; border-radius: 4px; box-shadow: 0 10px 25px rgba(0, 0, 0, .35); }
+.et-tamano { display: flex; flex-direction: column; gap: 6px; }
+.et-tamano > label, .et-medidas label { color: var(--muted); font-size: .82rem; font-weight: 600; }
+.et-tamano select, .et-medidas input {
+    width: 100%; padding: 10px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--card-soft); color: var(--text); font: inherit;
+}
+.et-tamano select option { background-color: var(--card); color: var(--text); }
+.et-medidas { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.et-medidas[hidden] { display: none; }
+.et-medidas label { display: flex; flex-direction: column; gap: 4px; }
+.et-acciones { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.et-acciones .admin-btn { justify-content: center; }
+.et-nota { text-align: center; }
+.et-barra-movil { display: none; }
+
+@media (max-width: 1100px) {
+    .et-resultado { grid-template-columns: minmax(0, 1fr) 320px; }
+}
+@media (max-width: 900px) {
+    .et-resultado { grid-template-columns: minmax(0, 1fr); }
+    .et-preview-col { position: static; order: -1; }
+    .et-lista { max-height: none; overflow: visible; }
+    .et-buscador { padding: 14px; }
+    .et-campo input { font-size: 1.1rem; }
+    .et-modos { align-self: stretch; }
+    .et-modo { flex: 1; justify-content: center; }
+    .et-item { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .et-item-articulo { grid-column: 2 / 4; grid-row: 2; }
+    .et-barra-movil:not([hidden]) {
+        display: flex; position: sticky; bottom: 0; z-index: 20; justify-content: space-between; align-items: center; gap: 12px;
+        margin: 12px -4px 0; padding: 12px 14px; background: var(--card); border: 1px solid var(--border);
+        border-radius: var(--radius-md); box-shadow: 0 -10px 30px rgba(0, 0, 0, .25); color: var(--text); font-weight: 600;
+    }
+}
+@media (max-width: 560px) {
+    .et-campo { flex-wrap: wrap; padding: 8px 8px 8px 14px; }
+    .et-campo #etBuscar { width: 100%; justify-content: center; }
+    .et-acciones { grid-template-columns: 1fr; }
+}
+
+[data-theme="light"] .et-modo.is-activo { box-shadow: 0 6px 18px rgba(37, 99, 235, .25); }
+[data-theme="light"] .et-panel .admin-alert-warning { background: #fffbeb; border-color: #fcd34d; color: #92400e; }
+[data-theme="light"] .et-empresa-innpack { background: #dcfce7; color: #15803d; }
+[data-theme="light"] .et-papel canvas { box-shadow: 0 8px 20px rgba(15, 23, 42, .18); }
+[data-theme="light"] .et-barra-movil:not([hidden]) { box-shadow: 0 -8px 24px rgba(15, 23, 42, .12); }

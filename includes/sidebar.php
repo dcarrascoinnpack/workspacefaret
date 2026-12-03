@@ -165,6 +165,13 @@
                 </div>
             <?php endif; ?>
 
+            <?php if (hasModuleAccess('etiquetas_sap')): ?>
+                <a href="/modules/etiquetas/">
+                    <i class="bi bi-qr-code"></i>
+                    Etiquetas SAP
+                </a>
+            <?php endif; ?>
+
             <?php if (hasModuleAccess('desarrollo')): ?>
                 <a href="/modules/formularios/desarrollo/">
                     <i class="bi bi-palette-fill"></i>
