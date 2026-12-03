@@ -2258,3 +2258,27 @@ body { font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-fon
 .ws-inicio .home-modulo { margin-top: 16px; }
 @media (max-width: 1100px) { .ws-dos-columnas { grid-template-columns: minmax(0, 1fr); } }
 .btn-secondary[hidden], .btn-primary[hidden] { display: none; }
+
+/* Insignia azul: conserva exactamente su color anterior (no sigue el cambio de --primary). */
+.badge-primary { background: rgba(37, 99, 235, .16); }
+[data-theme="light"] .badge-primary { background: rgba(37, 99, 235, .10); }
+
+/* Recorrido guiado (assets/js/recorrido.js) */
+.rec-capa { position: fixed; inset: 0; z-index: 2000; }
+.rec-anillo { position: fixed; z-index: 2001; border-radius: 8px; box-shadow: 0 0 0 3px var(--nav-accent), 0 0 0 9999px rgba(10, 16, 24, .55); pointer-events: none; transition: left .2s, top .2s, width .2s, height .2s; }
+.rec-globo { position: fixed; z-index: 2002; width: 330px; max-width: calc(100vw - 24px); padding: 16px 18px; background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 16px 40px rgba(0, 0, 0, .35); }
+.rec-globo strong { display: block; font-size: 15px; margin-bottom: 4px; }
+.rec-globo p { color: var(--muted); font-size: 13.5px; }
+.rec-pie { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
+.rec-cuenta { margin-right: auto; font-size: 12px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .rec-anillo { transition: none; } }
+.rec-cuenta { white-space: nowrap; }
+.rec-pie { flex-wrap: wrap; }
+@media (max-width: 700px) { .topbar-salir { padding: 0 10px; } .topbar-actions { gap: 2px; } }
+
+/* Aviso de novedades: mismos colores del sistema */
+.nov-head { background: #18222d linear-gradient(135deg, rgba(29, 95, 168, .55), transparent 70%); }
+.nov-card { border-radius: 12px; }
+.nov-btn { border-radius: 6px; font-weight: 600; }
+.nov-btn.primario { background: var(--primary); border-color: var(--primary); }
+.nov-btn.primario:hover { background: var(--primary); filter: brightness(1.08); }

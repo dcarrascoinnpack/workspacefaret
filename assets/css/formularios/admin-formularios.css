@@ -3560,3 +3560,12 @@
 [data-theme="light"] .et-empresa-innpack { background: #dcfce7; color: #15803d; }
 [data-theme="light"] .et-papel canvas { box-shadow: 0 8px 20px rgba(15, 23, 42, .18); }
 [data-theme="light"] .et-barra-movil:not([hidden]) { box-shadow: 0 -8px 24px rgba(15, 23, 42, .12); }
+
+/* ==========================================================================
+   WORKSPACE CORPORATE ERP (2026-12): solo estructura (superficies, radios, peso de botones).
+   No se tocan colores de estado, prioridad, etapas ni filas resaltadas de ningun modulo.
+   ========================================================================== */
+.admin-kpi-card, .admin-panel, .chart-card { background: var(--card); border-color: var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-card); }
+.admin-btn { border-radius: var(--radius-sm); font-weight: 600; }
+.admin-btn-primary { background: var(--primary); }
+.admin-hero h1 { font-weight: 600; letter-spacing: -.01em; }
