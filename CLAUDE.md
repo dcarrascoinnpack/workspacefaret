@@ -103,7 +103,7 @@ Pages check `$respuesta['ok']` and render an inline error card on failure — al
     - The public form searches SAP through `captura/catalogo.php` (no session; 10-min file cache + per-IP limit in `data/insumos_publico/`; excludes the PLIEGOS group and non-vigente items; returns only código/descripción/unidad).
     - On submit, `catalogo.php?accion=referencia` get-or-creates the local `ins_insumos` row from SAP data, through a signed `POST insumos/insumos/referencia` as user `formulario-publico`.
     - The signing helpers live in `_firma.php` (no session), shared by `_api.php` and `catalogo.php`.
-  - **Exportación + NP (deployed 2026-12-03; details, backups and rollback in `docs/control-insumos/INFORME_NP.md`):**
+  - **Exportación + NP (deployed 2026-12-03, validated in production by the user and pushed to GitHub; details, backups and rollback in `docs/control-insumos/INFORME_NP.md`):**
     - `assets/js/insumos/insumos-exportar.js` exports the active tab or stock to XLSX/PDF. It uses jsPDF from `assets/vendor/jspdf/`, loaded on demand, and pages through `api.php` with GET only.
     - **NP** = optional purchase-order number, digits only, 1–10. Stored in `ins_capturas.np`/`ins_salidas.np` (SQL `06_np.sql`, with a CHECK) and copied from the captura to the salida on approval.
     - The panel filter `np` is exact. The text search also matches NP.

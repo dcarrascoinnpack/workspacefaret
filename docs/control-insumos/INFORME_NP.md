@@ -70,9 +70,9 @@ Publicado el 2026-12-03. Commit `1e7e022` (sin push). No se escribe en SAP ni se
 
 La API anterior funciona con las columnas nuevas: simplemente las ignora.
 
-## Pendientes
+## Cierre (2026-12-03)
 
-- Validación del usuario con sesión real: panel (columna NP, filtro, buscador, edición) y exportaciones Excel/PDF.
-  - La extensión de Chrome no estaba conectada y no se usan credenciales de usuarios.
-- Push de `deb217e` y `1e7e022` a GitHub (cuenta dcarrascoinnpack).
-- Compatibilidad: una pestaña de admin abierta antes del despliegue (JS viejo en caché) que edite una captura o consumo enviaría el cambio sin NP y la borraría. Basta con recargar la página.
+- **Validado en producción por el usuario** (panel con sesión real y exportaciones).
+- Commits `deb217e`, `1e7e022` y `20e38a9` en GitHub (`origin/main`).
+- Opcional: borrar los `app_offline.htm.*` renombrados que quedan en .161.
+- Nota: si alguien tenía el panel abierto desde antes de las 09:24, debe recargar la página antes de editar. Si no, al guardar con la página antigua la NP se borra.
