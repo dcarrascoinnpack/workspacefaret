@@ -2,6 +2,8 @@
 //   GET  captura/catalogo.php?accion=buscar       articulos SAP vigentes por codigo o descripcion (sin pliegos ni stock)
 //   POST captura/catalogo.php?accion=referencia   referencia local del articulo elegido (la crea con datos de SAP)
 //   POST Formularios.Api insumos/publico/capturas crea una captura PENDIENTE (idempotente por claveEnvio)
+// Simplificaciones (2026-12-03): NP opcional solo numerica, empresa y operador recordados en una linea,
+// ultimos 5 insumos del telefono como botones, observacion plegada y "Registrar otro" que conserva la NP.
 (function () {
     'use strict';
 
@@ -15,22 +17,35 @@
     const CATALOGO = '/modules/insumos/captura/catalogo.php';
     const $ = id => document.getElementById(id);
     const empresa = $('empresa');
+    const np = $('np');
     const buscar = $('buscarInsumo');
     const insumo = $('insumo');
     const unidad = $('unidad');
     const cantidad = $('cantidad');
     const operador = $('operador');
     const observacion = $('observacion');
+    const recientesBox = $('recientes');
     const alerta = $('formAlert');
     const btn = $('btnEnviar');
 
-    let resultados = [];     // ultima busqueda: [{codigo, descripcion, unidad}]
+    let resultados = [];     // opciones del selector: [{codigo, descripcion, unidad}]
     const referencias = {};  // "EMPRESA|codigo" -> insumoId ya resuelto
     let busquedaId = 0;
     let temporizador = null;
     let claveEnvio = null;   // se conserva en reintentos: el servidor no duplica la captura
     const CLAVE_OPERADOR = 'ins-captura-operador';
     const CLAVE_EMPRESA = 'ins-captura-empresa';
+    const CLAVE_RECIENTES = 'ins-captura-recientes';
+    const MAX_RECIENTES = 5;
+
+    const ver = (elemento, visible) => { elemento.style.display = visible ? '' : 'none'; };
+
+    function leerLocal(clave) {
+        try { return localStorage.getItem(clave); } catch (e) { return null; }
+    }
+    function guardarLocal(clave, valor) {
+        try { localStorage.setItem(clave, valor); } catch (e) { /* opcional */ }
+    }
 
     function uuid() {
         if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
@@ -76,6 +91,11 @@
     function mostrarUnidad() {
         const i = seleccionado();
         unidad.textContent = i && i.unidad ? '(' + i.unidad + ')' : '';
+        recientesBox.querySelectorAll('.ins-chip').forEach(c => {
+            const activo = !!i && c.dataset.codigo === i.codigo;
+            c.classList.toggle('is-activo', activo);
+            c.setAttribute('aria-pressed', activo ? 'true' : 'false');
+        });
     }
 
     function pintarResultados(texto) {
@@ -88,6 +108,58 @@
         mostrarUnidad();
     }
 
+    // ---------- Insumos recientes (por empresa, guardados en este telefono) ----------
+
+    function leerRecientes() {
+        try {
+            const todos = JSON.parse(leerLocal(CLAVE_RECIENTES) || '{}');
+            const lista = Array.isArray(todos[empresa.value]) ? todos[empresa.value] : [];
+            return lista.filter(x => x && typeof x.codigo === 'string' && typeof x.descripcion === 'string').slice(0, MAX_RECIENTES);
+        } catch (e) {
+            return [];
+        }
+    }
+
+    function guardarReciente(item) {
+        let todos;
+        try { todos = JSON.parse(leerLocal(CLAVE_RECIENTES) || '{}'); } catch (e) { todos = {}; }
+        if (!todos || typeof todos !== 'object' || Array.isArray(todos)) todos = {};
+        const previos = Array.isArray(todos[empresa.value]) ? todos[empresa.value] : [];
+        todos[empresa.value] = [{ codigo: item.codigo, descripcion: item.descripcion, unidad: item.unidad || '' }]
+            .concat(previos.filter(x => x && x.codigo !== item.codigo)).slice(0, MAX_RECIENTES);
+        guardarLocal(CLAVE_RECIENTES, JSON.stringify(todos));
+    }
+
+    function pintarRecientes() {
+        const lista = empresa.value ? leerRecientes() : [];
+        recientesBox.replaceChildren(...lista.map(item => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'ins-chip';
+            b.dataset.codigo = item.codigo;
+            b.textContent = item.descripcion;
+            b.title = item.descripcion + ' · ' + item.codigo;
+            b.setAttribute('aria-pressed', 'false');
+            b.addEventListener('click', () => elegirReciente(item));
+            return b;
+        }));
+        ver(recientesBox, lista.length > 0);
+        mostrarUnidad();
+    }
+
+    function elegirReciente(item) {
+        busquedaId++;                 // descarta una busqueda en curso
+        clearTimeout(temporizador);
+        buscar.value = '';
+        resultados = [item];
+        claveEnvio = null;
+        mostrar('');
+        pintarResultados('Selecciona el insumo');
+        insumo.value = item.codigo;
+        mostrarUnidad();
+        cantidad.focus();
+    }
+
     function prepararBuscador() {
         resultados = [];
         buscar.value = '';
@@ -96,7 +168,40 @@
         insumo.replaceChildren(opcion('', '—'));
         insumo.disabled = true;
         unidad.textContent = '';
+        pintarRecientes();
     }
+
+    // ---------- Empresa y operador recordados: una linea con "Cambiar" ----------
+
+    function nombreEmpresa() {
+        const o = empresa.options[empresa.selectedIndex];
+        return o && o.value ? o.textContent : '';
+    }
+
+    function modoCompacto(compacto) {
+        ver($('recordado'), compacto);
+        ver($('campoEmpresa'), !compacto);
+        ver($('campoOperador'), !compacto);
+        if (compacto) $('recordadoTexto').textContent = nombreEmpresa() + ' · ' + operador.value.trim();
+    }
+
+    $('btnCambiar').addEventListener('click', () => {
+        modoCompacto(false);
+        empresa.focus();
+    });
+
+    // ---------- Observacion plegada ----------
+
+    function verObservacion(abierta) {
+        ver($('campoObservacion'), abierta);
+        ver($('btnObservacion'), !abierta);
+    }
+    $('btnObservacion').addEventListener('click', () => {
+        verObservacion(true);
+        observacion.focus();
+    });
+
+    // ---------- Busqueda SAP ----------
 
     async function buscarEnSap() {
         const texto = buscar.value.trim();
@@ -143,11 +248,19 @@
         return r.insumoId;
     }
 
+    // ---------- Eventos ----------
+
     empresa.addEventListener('change', () => {
         mostrar('');
         claveEnvio = null;
-        try { localStorage.setItem(CLAVE_EMPRESA, empresa.value); } catch (e) { /* opcional */ }
+        guardarLocal(CLAVE_EMPRESA, empresa.value);
         prepararBuscador();
+    });
+    // NP: solo digitos (se descarta cualquier otro caracter al escribir o pegar).
+    np.addEventListener('input', () => {
+        const limpio = np.value.replace(/\D/g, '').slice(0, 10);
+        if (limpio !== np.value) np.value = limpio;
+        claveEnvio = null;
     });
     buscar.addEventListener('input', () => {
         clearTimeout(temporizador);
@@ -163,10 +276,12 @@
 
         const n = leerNumero(cantidad.value);
         const sel = seleccionado();
-        if (!empresa.value) return mostrar('Selecciona la empresa.');
+        const valorNp = np.value.trim();
+        if (!empresa.value) { modoCompacto(false); return mostrar('Selecciona la empresa.'); }
+        if (valorNp && !/^\d{1,10}$/.test(valorNp)) return mostrar('La NP debe tener solo números (hasta 10 dígitos).');
         if (!sel) return mostrar('Selecciona el insumo.');
         if (isNaN(n) || n <= 0) return mostrar('Ingresa una cantidad mayor que cero (hasta 6 decimales).');
-        if (operador.value.trim().length < 2) return mostrar('Ingresa tu nombre.');
+        if (operador.value.trim().length < 2) { modoCompacto(false); return mostrar('Ingresa tu nombre.'); }
 
         claveEnvio = claveEnvio || uuid();
         btn.disabled = true;
@@ -183,13 +298,16 @@
                     cantidad: n,
                     operador: operador.value.trim(),
                     observacion: observacion.value.trim() || null,
+                    np: valorNp || null,
                     web: $('web').value
                 })
             });
             if (!resp.ok) throw new Error(await leerError(resp));
-            try { localStorage.setItem(CLAVE_OPERADOR, operador.value.trim()); } catch (x) { /* opcional */ }
-            $('exitoDetalle').textContent = sel.descripcion + ': ' + cantidad.value.trim() + (sel.unidad ? ' ' + sel.unidad : '')
-                + '. Queda pendiente de revisión.';
+            guardarLocal(CLAVE_OPERADOR, operador.value.trim());
+            guardarLocal(CLAVE_EMPRESA, empresa.value);
+            guardarReciente(sel);
+            $('exitoDetalle').textContent = (valorNp ? 'NP ' + valorNp + ' · ' : '') + sel.descripcion + ': '
+                + cantidad.value.trim() + (sel.unidad ? ' ' + sel.unidad : '') + '. Queda pendiente de revisión.';
             form.style.display = 'none';
             $('exito').style.display = '';
             claveEnvio = null;
@@ -200,20 +318,25 @@
         }
     });
 
+    // "Registrar otro": conserva empresa, operador y NP; limpia insumo, cantidad y observacion.
     $('btnOtro').addEventListener('click', () => {
         cantidad.value = '';
         observacion.value = '';
+        verObservacion(false);
         $('exito').style.display = 'none';
         form.style.display = '';
-        cantidad.focus();
+        mostrar('');
+        prepararBuscador();
+        modoCompacto(!!empresa.value && operador.value.trim().length >= 2);
+        const primerReciente = recientesBox.querySelector('.ins-chip');
+        (primerReciente || buscar).focus();
     });
 
-    try {
-        operador.value = localStorage.getItem(CLAVE_OPERADOR) || '';
-        const e = localStorage.getItem(CLAVE_EMPRESA);
-        if (e === 'FARET' || e === 'INNPACK') {
-            empresa.value = e;
-        }
-    } catch (x) { /* opcional */ }
+    // ---------- Inicio ----------
+    operador.value = leerLocal(CLAVE_OPERADOR) || '';
+    const empresaGuardada = leerLocal(CLAVE_EMPRESA);
+    if (empresaGuardada === 'FARET' || empresaGuardada === 'INNPACK') empresa.value = empresaGuardada;
+    verObservacion(false);
     prepararBuscador();
+    modoCompacto(!!empresa.value && operador.value.trim().length >= 2);
 })();

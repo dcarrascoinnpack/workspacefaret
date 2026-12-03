@@ -639,11 +639,14 @@
             texto: $('fTexto').value.trim(),
             desde: $('fDesde').value,
             hasta: $('fHasta').value,
-            estado: $('fEstado').value
+            estado: $('fEstado').value,
+            np: $('fNp') ? $('fNp').value.trim() : ''
         };
+        if (f.np && !/^\d{1,10}$/.test(f.np)) throw new Error('La NP debe tener solo números (hasta 10 dígitos).');
         if (f.desde && f.hasta && f.desde > f.hasta) throw new Error('La fecha «Desde» no puede ser posterior a «Hasta».');
         const filtros = [];
         if (f.empresa) filtros.push({ etiqueta: 'Empresa', valor: opcionTexto($('fEmpresa')) });
+        if (f.np) filtros.push({ etiqueta: 'NP', valor: f.np });
         if (f.texto) filtros.push({ etiqueta: 'Búsqueda', valor: f.texto });
         if (f.desde) filtros.push({ etiqueta: 'Desde', valor: textoDe(f.desde, 'fecha') });
         if (f.hasta) filtros.push({ etiqueta: 'Hasta', valor: textoDe(f.hasta, 'fecha') });
@@ -659,12 +662,13 @@
             return Object.assign(base, {
                 titulo: 'Capturas de planta',
                 subtitulo: 'Consumos informados desde el formulario QR de planta, con su estado de revisión.',
-                archivo: 'Insumos_Capturas' + (f.empresa ? '_' + f.empresa : ''),
+                archivo: 'Insumos_Capturas' + (f.empresa ? '_' + f.empresa : '') + (f.np ? '_NP' + f.np : ''),
                 columnas: [
                     { titulo: 'Recibida', tipo: 'fechaHora', valor: c => c.creadoEn, ancho: 1.1 },
                     { titulo: 'Empresa', valor: c => c.empresa, ancho: 0.8 },
+                    { titulo: 'NP', valor: c => c.np, ancho: 0.7 },
                     { titulo: 'Código', valor: c => c.itemCode, ancho: 0.9 },
-                    { titulo: 'Descripción', valor: c => c.descripcion, ancho: 2.2 },
+                    { titulo: 'Descripción', valor: c => c.descripcion, ancho: 2 },
                     { titulo: 'Cantidad', tipo: 'numero', valor: c => c.cantidad, ancho: 0.8 },
                     { titulo: 'Unidad', valor: c => c.unidad, ancho: 0.6 },
                     { titulo: 'Operador', valor: c => c.operador, ancho: 1.2 },
@@ -699,16 +703,28 @@
         const pendSap = registradas.filter(s => !s.contabilizadaSap && !s.absorbidaBaseId).length;
         const insumos = porInsumo(registradas);
         const porBodega = Array.from(contar(registradas, s => s.empresa + ' · ' + s.bodega).entries()).sort((a, b) => a[0].localeCompare(b[0], 'es'));
+        const porNp = new Map();
+        registradas.forEach(s => {
+            const k = s.np || '';
+            const g = porNp.get(k) || { registros: 0, insumos: new Set() };
+            g.registros++;
+            g.insumos.add(s.itemCode + '\u0000' + (s.unidad || ''));
+            porNp.set(k, g);
+        });
+        const filasNp = Array.from(porNp.entries())
+            .sort((a, b) => (a[0] === '') - (b[0] === '') || a[0].localeCompare(b[0], 'es', { numeric: true }))
+            .map(([k, g]) => [k || '(sin NP)', g.registros, g.insumos.size]);
         return Object.assign(base, {
             titulo: 'Consumos registrados',
             subtitulo: 'Salidas de insumos registradas en Workspace (doble control previo a SAP; nada se escribe en SAP).',
-            archivo: 'Insumos_Consumos' + (f.empresa ? '_' + f.empresa : ''),
+            archivo: 'Insumos_Consumos' + (f.empresa ? '_' + f.empresa : '') + (f.np ? '_NP' + f.np : ''),
             columnas: [
                 { titulo: 'Folio', valor: s => s.folio, ancho: 0.9 },
                 { titulo: 'Fecha', tipo: 'fecha', valor: s => s.fechaSalida, ancho: 0.8 },
                 { titulo: 'Empresa', valor: s => s.empresa, ancho: 0.8 },
+                { titulo: 'NP', valor: s => s.np, ancho: 0.7 },
                 { titulo: 'Código', valor: s => s.itemCode, ancho: 0.9 },
-                { titulo: 'Descripción', valor: s => s.descripcion, ancho: 2.2 },
+                { titulo: 'Descripción', valor: s => s.descripcion, ancho: 2 },
                 { titulo: 'Bodega', valor: s => s.bodega, ancho: 0.7 },
                 { titulo: 'Cantidad', tipo: 'numero', valor: s => s.cantidad, ancho: 0.8 },
                 { titulo: 'Unidad', valor: s => s.unidad, ancho: 0.6 },
@@ -739,6 +755,13 @@
                     filas: insumos.map(g => [g.itemCode, g.descripcion, g.unidad, g.registros, g.cantidad]),
                     total: ['Total', '', '', registradas.length, ''],
                     anchoMax: 190
+                },
+                {
+                    titulo: 'Consumo por NP (excluye anulados)',
+                    columnas: [{ titulo: 'NP', ancho: 1.2 }, { titulo: 'Registros', tipo: 'numero', ancho: 1 }, { titulo: 'Insumos distintos', tipo: 'numero', ancho: 1.2 }],
+                    filas: filasNp,
+                    total: ['Total', registradas.length, ''],
+                    anchoMax: 120
                 },
                 {
                     titulo: 'Registros por empresa y bodega (excluye anulados)',

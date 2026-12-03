@@ -189,7 +189,8 @@
             } else {
                 input = el('input', {
                     id: idDom, type: c.tipo || 'text', maxlength: c.tipo === 'date' ? null : String(c.max || 200),
-                    inputmode: c.numero ? 'decimal' : null, autocomplete: 'off', list: c.lista ? idDom + '_lista' : null,
+                    inputmode: c.numero ? 'decimal' : (c.digitos ? 'numeric' : null), pattern: c.digitos ? '[0-9]*' : null,
+                    autocomplete: 'off', list: c.lista ? idDom + '_lista' : null,
                     max: c.maxFecha || null
                 });
                 input.value = c.valor ?? '';
@@ -219,6 +220,11 @@
                 valores[c.id] = c.tipo === 'checkbox' ? i.checked : i.value.trim();
                 if (c.requerido && valores[c.id] === '') {
                     alerta(aviso, 'Completa «' + c.label + '».');
+                    i.focus();
+                    return;
+                }
+                if (c.digitos && valores[c.id] !== '' && !/^\d+$/.test(valores[c.id])) {
+                    alerta(aviso, '«' + c.label + '» debe tener solo números.');
                     i.focus();
                     return;
                 }

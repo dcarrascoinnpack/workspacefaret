@@ -26,7 +26,7 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
 <link rel="icon" type="image/png" href="/assets/img/welcome/logo-workspace-faret.png">
 <link rel="stylesheet" href="/assets/css/main.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-<link rel="stylesheet" href="/assets/css/formularios/formularios.css">
+<link rel="stylesheet" href="/assets/css/formularios/formularios.css?v=20261203">
 </head>
 <body class="ins-publico">
 
@@ -47,7 +47,16 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
           data-api="<?= htmlspecialchars(API_FORMULARIOS) ?>">
 
         <div class="form-grid-mobile">
-            <div class="field">
+            <!-- Empresa y operador recordados en este telefono: se muestran en una linea (con "Cambiar"). -->
+            <div class="ins-recordado" id="recordado" style="display:none;">
+                <div>
+                    <small>Registras como</small>
+                    <strong id="recordadoTexto"></strong>
+                </div>
+                <button type="button" class="ins-link" id="btnCambiar">Cambiar</button>
+            </div>
+
+            <div class="field" id="campoEmpresa">
                 <label for="empresa">Empresa *</label>
                 <select id="empresa" required>
                     <option value="">Selecciona…</option>
@@ -57,7 +66,13 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
             </div>
 
             <div class="field">
+                <label for="np">NP</label>
+                <input type="text" id="np" inputmode="numeric" pattern="[0-9]*" maxlength="10" autocomplete="off" enterkeyhint="next" placeholder="Ej.: 23067">
+            </div>
+
+            <div class="field">
                 <label for="buscarInsumo">Insumo *</label>
+                <div class="ins-recientes" id="recientes" style="display:none;" aria-label="Insumos usados recientemente"></div>
                 <input type="search" id="buscarInsumo" placeholder="Elige primero la empresa" disabled maxlength="40" enterkeyhint="search" autocomplete="off">
                 <select id="insumo" required disabled size="1" style="margin-top:8px;">
                     <option value="">—</option>
@@ -69,13 +84,14 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
                 <input type="text" id="cantidad" inputmode="decimal" required maxlength="16" placeholder="Ej.: 12,5">
             </div>
 
-            <div class="field">
+            <div class="field" id="campoOperador">
                 <label for="operador">Operador *</label>
                 <input type="text" id="operador" required maxlength="100" autocomplete="name" placeholder="Tu nombre">
             </div>
 
-            <div class="field">
-                <label for="observacion">Observación (opcional)</label>
+            <button type="button" class="ins-link" id="btnObservacion"><i class="bi bi-plus-lg"></i> Agregar observación</button>
+            <div class="field" id="campoObservacion" style="display:none;">
+                <label for="observacion">Observación</label>
                 <textarea id="observacion" rows="3" maxlength="300"></textarea>
             </div>
 
@@ -99,6 +115,6 @@ header("Content-Security-Policy: default-src 'self'; script-src 'self'; style-sr
     </div>
 </main>
 
-<script src="/assets/js/insumos/insumos-captura.js?v=20261202b"></script>
+<script src="/assets/js/insumos/insumos-captura.js?v=20261203"></script>
 </body>
 </html>

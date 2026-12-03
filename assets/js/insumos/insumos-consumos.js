@@ -32,6 +32,7 @@
             desde: document.getElementById('fDesde').value,
             hasta: document.getElementById('fHasta').value,
             estado: fEstado.value,
+            np: document.getElementById('fNp').value.trim(),
             pagina, porPagina
         };
     }
@@ -44,14 +45,18 @@
         return el('td', {}, [el('strong', { text: x.descripcion }), el('div', { class: 'pr-muted', text: x.itemCode })]);
     }
 
+    function celdaNp(x) {
+        return el('td', { style: 'white-space:nowrap;', text: x.np || '—' });
+    }
+
     function celdaCantidad(x) {
         return el('td', { style: 'text-align:right;white-space:nowrap;', text: num(x.cantidad) + (x.unidad ? ' ' + x.unidad : '') });
     }
 
     async function cargar() {
         const cols = tab === 'capturas'
-            ? ['Recibida', 'Empresa', 'Insumo', 'Cantidad', 'Operador', 'Observación', 'Estado', '']
-            : ['Folio', 'Fecha', 'Empresa', 'Insumo', 'Bodega', 'Cantidad', 'Operador', 'Estado', ''];
+            ? ['Recibida', 'Empresa', 'NP', 'Insumo', 'Cantidad', 'Operador', 'Observación', 'Estado', '']
+            : ['Folio', 'Fecha', 'Empresa', 'NP', 'Insumo', 'Bodega', 'Cantidad', 'Operador', 'Estado', ''];
         cabecera(cols);
         filaVacia(tbody, cols.length, 'Cargando…');
         try {
@@ -83,6 +88,7 @@
         return el('tr', { class: c.estado === 'RECHAZADA' ? 'admin-row-anulado' : null }, [
             el('td', { text: fechaHora(c.creadoEn) }),
             el('td', { text: c.empresa }),
+            celdaNp(c),
             celdaInsumo(c),
             celdaCantidad(c),
             el('td', { text: c.operador }),
@@ -105,6 +111,7 @@
             el('td', { text: s.folio, style: 'white-space:nowrap;' }),
             el('td', { text: fecha(s.fechaSalida), style: 'white-space:nowrap;' }),
             el('td', { text: s.empresa }),
+            celdaNp(s),
             celdaInsumo(s),
             el('td', { text: s.bodega }),
             celdaCantidad(s),
@@ -164,7 +171,7 @@
         const clave = Ins.uuid();   // se mantiene en reintentos del mismo modal: no duplica
         modal({
             titulo: 'Aprobar captura',
-            descripcion: c.descripcion + ' · ' + num(c.cantidad) + ' ' + (c.unidad || '') + ' · ' + c.operador,
+            descripcion: (c.np ? 'NP ' + c.np + ' · ' : '') + c.descripcion + ' · ' + num(c.cantidad) + ' ' + (c.unidad || '') + ' · ' + c.operador,
             campos: [
                 { id: 'bodega', label: 'Bodega SAP', requerido: true, valor: bodegas[0] || 'Bodega11', lista: bodegas.length ? bodegas : ['Bodega11'], max: 8, ayuda: 'Código de bodega SAP de la que salió el insumo.' },
                 { id: 'cantidad', label: 'Cantidad aprobada (' + (c.unidad || 'unidad SAP') + ')', requerido: true, numero: true, valor: String(c.cantidad).replace('.', ',') },
@@ -186,11 +193,12 @@
             descripcion: c.descripcion + ' (' + c.empresa + ')',
             campos: [
                 { id: 'cantidad', label: 'Cantidad (' + (c.unidad || 'unidad SAP') + ')', requerido: true, numero: true, valor: String(c.cantidad).replace('.', ',') },
+                { id: 'np', label: 'NP', digitos: true, valor: c.np || '', max: 10 },
                 { id: 'operador', label: 'Operador', requerido: true, valor: c.operador, max: 100 },
                 { id: 'observacion', label: 'Observación', tipo: 'textarea', valor: c.observacion || '', max: 300 }
             ],
             alEnviar: async v => {
-                await api('capturas/' + c.id, { metodo: 'PUT', cuerpo: v });
+                await api('capturas/' + c.id, { metodo: 'PUT', cuerpo: { cantidad: v.cantidad, operador: v.operador, observacion: v.observacion, np: v.np || null } });
                 alerta(aviso, 'Captura actualizada.', 'success');
                 cargar();
             }
@@ -222,11 +230,12 @@
                 { id: 'bodega', label: 'Bodega SAP', requerido: true, valor: s.bodega, lista: bodegas, max: 8 },
                 { id: 'cantidad', label: 'Cantidad (' + (s.unidad || 'unidad SAP') + ')', requerido: true, numero: true, valor: String(s.cantidad).replace('.', ',') },
                 { id: 'fecha', label: 'Fecha del consumo', tipo: 'date', requerido: true, valor: Ins.aISO(s.fechaSalida), maxFecha: Ins.hoyISO() },
+                { id: 'np', label: 'NP', digitos: true, valor: s.np || '', max: 10 },
                 { id: 'operador', label: 'Operador', valor: s.operador || '', max: 100 },
                 { id: 'observacion', label: 'Observación', tipo: 'textarea', valor: s.observacion || '', max: 500 }
             ],
             alEnviar: async v => {
-                await api('salidas/' + s.id, { metodo: 'PUT', cuerpo: { bodega: v.bodega, cantidad: v.cantidad, fechaSalida: v.fecha, operador: v.operador, observacion: v.observacion, versionFila: s.versionFila } });
+                await api('salidas/' + s.id, { metodo: 'PUT', cuerpo: { bodega: v.bodega, cantidad: v.cantidad, fechaSalida: v.fecha, operador: v.operador, observacion: v.observacion, np: v.np || null, versionFila: s.versionFila } });
                 alerta(aviso, 'Consumo ' + s.folio + ' actualizado.', 'success');
                 cargar();
             }
@@ -254,7 +263,7 @@
             descripcion: marcar
                 ? 'Indica que este consumo ya fue registrado en SAP. Sigue descontando del preliminar hasta la próxima conciliación.'
                 : 'El consumo vuelve a contarse como pendiente de registrar en SAP.',
-            campos: marcar ? [{ id: 'referencia', label: 'N° de documento SAP (opcional)', max: 50 }] : [],
+            campos: marcar ? [{ id: 'referencia', label: 'N° de documento SAP', max: 50 }] : [],
             textoBoton: marcar ? 'Marcar' : 'Quitar marca',
             alEnviar: async v => {
                 await api('salidas/' + s.id + '/contabilizada', { metodo: 'POST', cuerpo: { contabilizada: marcar, referenciaSap: v.referencia || null, versionFila: s.versionFila } });
@@ -286,11 +295,12 @@
                 { id: 'bodega', label: 'Bodega SAP', requerido: true, valor: 'Bodega11', max: 8 },
                 { id: 'cantidad', label: 'Cantidad', requerido: true, numero: true },
                 { id: 'fecha', label: 'Fecha del consumo', tipo: 'date', requerido: true, valor: Ins.hoyISO(), maxFecha: Ins.hoyISO() },
+                { id: 'np', label: 'NP', digitos: true, max: 10 },
                 { id: 'operador', label: 'Operador', max: 100 },
                 { id: 'observacion', label: 'Observación', tipo: 'textarea', max: 500 }
             ],
             alEnviar: async v => {
-                const s = await api('salidas', { metodo: 'POST', cuerpo: { claveEnvio: clave, empresa: v.empresa, insumoId: Number(v.insumo), bodega: v.bodega, cantidad: v.cantidad, fechaSalida: v.fecha, operador: v.operador, observacion: v.observacion } });
+                const s = await api('salidas', { metodo: 'POST', cuerpo: { claveEnvio: clave, empresa: v.empresa, insumoId: Number(v.insumo), bodega: v.bodega, cantidad: v.cantidad, fechaSalida: v.fecha, operador: v.operador, observacion: v.observacion, np: v.np || null } });
                 alerta(aviso, 'Consumo ' + s.folio + ' registrado.', 'success');
                 if (tab === 'salidas') cargar();
             }
@@ -325,6 +335,12 @@
         pagina = 1;
         alerta(aviso, '');
         cargar();
+    });
+
+    const fNp = document.getElementById('fNp');
+    fNp.addEventListener('input', () => {
+        const limpio = fNp.value.replace(/\D/g, '').slice(0, 10);
+        if (limpio !== fNp.value) fNp.value = limpio;
     });
 
     const btnNuevo = document.getElementById('btnNuevoConsumo');

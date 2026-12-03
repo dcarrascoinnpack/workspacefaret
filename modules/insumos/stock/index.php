@@ -38,7 +38,7 @@ ob_start();
             </div>
             <div class="admin-filter-field">
                 <label for="sTexto">Código o descripción</label>
-                <input type="search" id="sTexto" placeholder="Opcional, mín. 3 caracteres" maxlength="60">
+                <input type="search" id="sTexto" placeholder="Mín. 3 caracteres" maxlength="60">
             </div>
             <div class="admin-filter-field">
                 <label class="admin-filter-checkbox"><input type="checkbox" id="sConStock"> Solo con stock</label>
@@ -102,9 +102,9 @@ ob_start();
     </div>
 </section>
 
-<script src="/assets/js/insumos/insumos-comun.js?v=20261202"></script>
+<script src="/assets/js/insumos/insumos-comun.js?v=20261203"></script>
 <script src="/assets/js/insumos/insumos-stock.js?v=20261202b"></script>
-<script src="/assets/js/insumos/insumos-exportar.js?v=20261203"></script>
+<script src="/assets/js/insumos/insumos-exportar.js?v=20261203b"></script>
 
 <?php
 $contenido = ob_get_clean();

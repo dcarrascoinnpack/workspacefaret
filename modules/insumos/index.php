@@ -56,7 +56,11 @@ ob_start();
             </div>
             <div class="admin-filter-field">
                 <label for="fTexto">Producto u operador</label>
-                <input type="search" id="fTexto" placeholder="Código, descripción, operador o folio" maxlength="100">
+                <input type="search" id="fTexto" placeholder="Código, descripción, operador, folio o NP" maxlength="100">
+            </div>
+            <div class="admin-filter-field">
+                <label for="fNp">NP</label>
+                <input type="text" id="fNp" inputmode="numeric" pattern="[0-9]*" maxlength="10" placeholder="Exacta" autocomplete="off">
             </div>
             <div class="admin-filter-field">
                 <label for="fDesde">Desde</label>
@@ -102,9 +106,9 @@ ob_start();
 <script>
 window.INS_CONFIG = { gestionar: <?= $puedeGestionar ? 'true' : 'false' ?> };
 </script>
-<script src="/assets/js/insumos/insumos-comun.js?v=20261202"></script>
-<script src="/assets/js/insumos/insumos-consumos.js?v=20261202"></script>
-<script src="/assets/js/insumos/insumos-exportar.js?v=20261203"></script>
+<script src="/assets/js/insumos/insumos-comun.js?v=20261203"></script>
+<script src="/assets/js/insumos/insumos-consumos.js?v=20261203"></script>
+<script src="/assets/js/insumos/insumos-exportar.js?v=20261203b"></script>
 
 <?php
 $contenido = ob_get_clean();
