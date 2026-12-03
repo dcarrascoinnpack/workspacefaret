@@ -5,3 +5,5 @@ __pycache__/
 /tools/migracion-perfiles-moldes/cpm_perfiles.json
 /tools/migracion-perfiles-moldes/cpm_moldes.json
 .mcp.json
+/docs/rediseno-workspace/impacto_guardias_usuarios.txt
+/.playwright-mcp/

@@ -29,7 +29,7 @@
 
             <div class="menu-section">Áreas de trabajo</div>
 
-            <?php if (hasModuleAccess('portal_sap') || hasModuleAccess('portal_sap_ventas') || hasModuleAccess('portal_sap_compras') || hasModuleAccess('portal_sap_logistica') || hasModuleAccess('portal_sap_calidad') || hasModuleAccess('portal_sap_precios')): ?>
+            <?php if (appVisible('portal_sap')): ?>
                 <a href="/modules/sap/">
                     <i class="bi bi-diagram-2"></i>
                     Portal SAP
@@ -98,7 +98,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('planificacion') || hasModuleAccess('control_moldes') || hasModuleAccess('stock_moldes')): ?>
+            <?php if (appVisible('moldes')): ?>
                 <a href="/modules/planificacion/moldes/">
                     <i class="bi bi-box-seam"></i>
                     Moldes
@@ -131,7 +131,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('logistica')): ?>
+            <?php if (appVisible('logistica')): ?>
                 <a href="/modules/operacion/logistica/">
                     <i class="bi bi-truck"></i>
                     Logística
@@ -148,7 +148,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('insumos')): ?>
+            <?php if (appVisible('insumos')): ?>
                 <a href="/modules/insumos/">
                     <i class="bi bi-box-seam"></i>
                     Control de Insumos
@@ -165,14 +165,14 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('etiquetas_sap')): ?>
+            <?php if (appVisible('etiquetas_sap')): ?>
                 <a href="/modules/etiquetas/">
                     <i class="bi bi-qr-code"></i>
                     Etiquetas SAP
                 </a>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('desarrollo')): ?>
+            <?php if (appVisible('desarrollo')): ?>
                 <a href="/modules/formularios/desarrollo/">
                     <i class="bi bi-palette-fill"></i>
                     Desarrollo
@@ -197,7 +197,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('pilas_cartulina')): ?>
+            <?php if (appVisible('pilas_cartulina')): ?>
                 <a href="/modules/formularios/pilas-cartulina/">
                     <i class="bi bi-layers-fill"></i>
                     Pilas Cartulina
@@ -218,7 +218,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('prevencion_riesgos')): ?>
+            <?php if (appVisible('prevencion_riesgos')): ?>
                 <a href="/modules/prevencion/">
                     <i class="bi bi-shield-check"></i>
                     Prevención de Riesgos
@@ -235,7 +235,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('desgaje')): ?>
+            <?php if (appVisible('desgaje')): ?>
                 <a href="/modules/desgaje/">
                     <i class="bi bi-scissors"></i>
                     Desgaje
@@ -252,7 +252,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('rrhh')): ?>
+            <?php if (appVisible('rrhh')): ?>
                 <a href="/modules/rrhh/">
                     <i class="bi bi-people-fill"></i>
                     RRHH
@@ -269,7 +269,7 @@
                 </div>
             <?php endif; ?>
 
-            <?php if (hasModuleAccess('documentacion')): ?>
+            <?php if (appVisible('documentacion')): ?>
                 <a href="/modules/documentacion/">
                     <i class="bi bi-journal-text"></i>
                     Documentación Técnica

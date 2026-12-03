@@ -16,7 +16,8 @@ $saludo = $hora < 12 ? 'Buenos días' : ($hora < 19 ? 'Buenas tardes' : 'Buenas 
 
 $verDesarrollo = hasModuleAccess('desarrollo');
 $verMejoraContinua = hasModuleAccess('mejora_continua');
-$verRecorridos = hasModuleAccess('rrhh') || hasModuleAccess('datos');
+// Guardias: solo con RRHH. «Centro de Control» (datos) ya no habilita indicadores de Guardias (2026-12-03).
+$verRecorridos = hasModuleAccess('rrhh');
 $verRrhh = hasModuleAccess('rrhh');
 $verDesgaje = hasModuleAccess('desgaje');
 $verCpmPrm = hasModuleAccess('planificacion');
@@ -134,17 +135,8 @@ if ($verMejoraContinua && $misNc > 0) {
     $alertas[] = ['nivel' => 'atencion', 'texto' => "No conformidades abiertas asignadas a ti: {$misNc}", 'url' => '/modules/datos/mejora-continua/?estado=ABIERTA'];
 }
 
-// ---------------- Accesos rápidos ----------------
-$areas = [
-    ['titulo' => 'Moldes', 'descripcion' => 'Perfiles, registro, control y stock de moldes.', 'url' => '/modules/planificacion/moldes/', 'icono' => 'bi-box-seam', 'ver' => $verMoldes],
-    ['titulo' => 'Logística', 'descripcion' => 'Formularios y recursos del área logística.', 'url' => '/modules/operacion/logistica/', 'icono' => 'bi-truck', 'ver' => $verLogistica],
-    ['titulo' => 'Desarrollo', 'descripcion' => 'Solicitudes y seguimiento gráfico y estructural.', 'url' => '/modules/formularios/desarrollo/', 'icono' => 'bi-palette-fill', 'ver' => $verDesarrollo],
-    ['titulo' => 'Desgaje', 'descripcion' => 'Registro y panel de producción de desgaje.', 'url' => '/modules/desgaje/', 'icono' => 'bi-scissors', 'ver' => $verDesgaje],
-    ['titulo' => 'RRHH', 'descripcion' => 'Guardias y administración de RRHH.', 'url' => '/modules/rrhh/', 'icono' => 'bi-people-fill', 'ver' => $verRrhh],
-    ['titulo' => 'Pilas Cartulina', 'descripcion' => 'Entrega y recepción firmada de pilas de cartulina por NP.', 'url' => '/modules/formularios/pilas-cartulina/', 'icono' => 'bi-layers-fill', 'ver' => $verPilasCartulina],
-];
-
-$areas = array_filter($areas, fn($a) => $a['ver']);
+// ---------------- Accesos rápidos: mismo registro que el menú lateral (config/aplicaciones.php) ----------------
+$areas = aplicacionesVisibles();
 
 $novedades = obtenerNovedadesActivas(5, $usuario);
 ?>

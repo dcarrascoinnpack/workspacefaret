@@ -1,7 +1,7 @@
 <?php
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/auth.php';
-requireModuleAccess('datos');
+requireModuleAccess('rrhh'); // Guardias: solo con RRHH (antes 'datos'), 2026-12-03
 
 require_once $_SERVER['DOCUMENT_ROOT'] . '/services/ApiClient.php';
 

@@ -307,6 +307,50 @@ function obtenerModulosCatalogo(): array
     return require $_SERVER['DOCUMENT_ROOT'] . '/config/modulos.php';
 }
 
+// Registro unico de aplicaciones (config/aplicaciones.php): fuente comun del menu lateral y del inicio.
+function obtenerAplicacionesCatalogo(): array
+{
+    static $catalogo = null;
+
+    if ($catalogo === null) {
+        $catalogo = require $_SERVER['DOCUMENT_ROOT'] . '/config/aplicaciones.php';
+    }
+
+    return $catalogo;
+}
+
+// true si el usuario tiene alguna de las claves de la aplicacion. Misma regla para el menu y para el inicio.
+function appVisible(string $id): bool
+{
+    foreach (obtenerAplicacionesCatalogo()[$id]['claves'] ?? [] as $clave) {
+        if (hasModuleAccess($clave)) {
+            return true;
+        }
+    }
+
+    return false;
+}
+
+// Aplicaciones que el usuario actual puede abrir, con sus acciones ya filtradas por clave.
+function aplicacionesVisibles(): array
+{
+    $visibles = [];
+
+    foreach (obtenerAplicacionesCatalogo() as $id => $app) {
+        if (!appVisible($id)) {
+            continue;
+        }
+
+        $app['acciones'] = array_values(array_filter(
+            $app['acciones'] ?? [],
+            fn($accion) => empty($accion['clave']) || hasModuleAccess($accion['clave'])
+        ));
+        $visibles[$id] = $app;
+    }
+
+    return $visibles;
+}
+
 function obtenerRolesCatalogo(): array
 {
     return [
