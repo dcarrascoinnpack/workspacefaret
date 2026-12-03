@@ -2282,3 +2282,7 @@ body { font-family: var(--font); font-size: 14px; line-height: 1.45; -webkit-fon
 .nov-btn { border-radius: 6px; font-weight: 600; }
 .nov-btn.primario { background: var(--primary); border-color: var(--primary); }
 .nov-btn.primario:hover { background: var(--primary); filter: brightness(1.08); }
+.rec-globo { width: 400px; }
+.rec-pie { flex-wrap: nowrap; }
+.rec-pie .nov-btn { padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+@media (max-width: 480px) { .rec-pie { flex-wrap: wrap; } }
