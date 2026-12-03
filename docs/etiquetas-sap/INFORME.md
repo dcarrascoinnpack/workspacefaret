@@ -180,7 +180,32 @@ Autorizada por el usuario, con la prueba física aprobada (muestra de 10 mm = co
 
 ## Pendientes
 
-- `admin_ti` asigna «Etiquetas SAP» a los usuarios que correspondan (hasta entonces solo `admin_ti` lo ve).
-- Primera búsqueda con sesión real e impresión en la Zebra desde producción.
-- Revisar en el registro de auditoría de apifaret el tráfico de QualityControlWeb, QualityControlDesktop, ConsumoPapel y Mantenimiento posterior a las 14:42 (en los primeros minutos tras publicar no hubo tráfico suyo).
-- Push a GitHub cuando se autorice.
+- Usuario: asignar «Etiquetas SAP» a quien corresponda y hacer la primera impresión física desde producción.
+- Revisar en la auditoría de apifaret el primer tráfico de QualityControlWeb, QualityControlDesktop y ConsumoPapel posterior a 17:42Z. Hoy, hasta el cierre (17:48Z), no tuvieron tráfico: su última llamada fue a las 14:42Z, tres horas antes de publicar.
+- Integración y push en Git: ver «Cierre técnico».
+
+## Cierre técnico (2026-12-03)
+
+**Permisos de la API.** Workspace sigue en modo **Shadow**: apifaret registra `etiquetas:read` como `would_allow`, pero todavía no lo exige. Pasar Workspace a **Enforce** es una etapa aparte, no incluida en esta publicación. Requiere revisar en la auditoría que todas sus rutas den `would_allow` y su propio despliegue de configuración. QualityControlWeb y ConsumoPapel ya están en Enforce; QualityControlDesktop, en Shadow.
+
+**Alcance del cambio en apifaret** (`ff3ea78..2ef53df`, 10 archivos):
+- Controlador, servicio y DTO nuevos.
+- 1 línea en `Program.cs` (registro del servicio) y el scope en `Scopes.cs`.
+- Pruebas.
+
+No modifica rutas existentes, por eso la regresión de los demás consumidores se limita a esas dos líneas compartidas.
+
+**Respaldos verificados después de publicar** (los hashes coinciden con la versión anterior):
+- API: `apifaret.dll 390a0978…`, `pdb d6fbc78e…`, `xml cf7c30ad…`, `deps.json 4d3cd1d5…`, `appsettings.Production.json 2a768be6…` (sin `etiquetas:read`).
+- Web: `config/modulos.php a1a79ef7…` (= `8a39d35`), `includes/sidebar.php ce69efe8…`, `admin-formularios.css cbabf295…`, y `nuevos.txt` con los 6 archivos nuevos.
+
+**Reversión:** los scripts están en `docs/etiquetas-sap/publicacion/desplegar_web_70.ps1` y en `apisapfaret/_staging_apifaret_20261203_etiquetas/desplegar_apifaret_161.ps1` (comandos más arriba). Primero se revierte la web y después la API. Revertir la API restaura la DLL `390a0978…`: si después se publicara otra versión de apifaret, no usar este respaldo sin revisar.
+
+**Git:**
+- **workspacefaret:** `main` va 6 commits adelante de `origin/main` (`f788912..2adc5fe`) y `origin/main` no tiene nada nuevo, así que el push sería un avance directo. `origin/mrojas` ya está integrada. `seguridad-fase2` (1 commit WIP de octubre, no desplegado) queda aparte.
+- **apisapfaret:**
+  - `2ef53df` desciende en línea directa de `master` (`49cd550`): `master` puede avanzar de forma directa 15 commits hasta `2ef53df`.
+  - Le falta solo `72e25e9` (docs del despliegue del 02-12, en `feature/qcc-adjuntos-sobre-insumos-b52e820`), que se integra sin conflictos.
+  - `feature/adjuntos-documentos-venta` (`d87d118`, `684806f`) es una versión anterior de `e82ccf7`/`d21e2b1`, que ya están en producción: queda obsoleta.
+  - `fundacion/a0-a5` es historia anterior a la purga.
+  - Etiquetas locales: `produccion-etiquetas-20261203` → `2ef53df`.
