@@ -165,6 +165,13 @@
                 </div>
             <?php endif; ?>
 
+            <?php if (appVisible('trazabilidad_central')): ?>
+                <a href="/modules/trazabilidad/">
+                    <i class="bi bi-diagram-3-fill"></i>
+                    Trazabilidad Central
+                </a>
+            <?php endif; ?>
+
             <?php if (appVisible('etiquetas_sap')): ?>
                 <a href="/modules/etiquetas/">
                     <i class="bi bi-qr-code"></i>

@@ -40,6 +40,14 @@ return [
             ['titulo' => 'Stock de insumos', 'icono' => 'bi-boxes', 'url' => '/modules/insumos/stock/'],
         ],
     ],
+    'trazabilidad_central' => [
+        'titulo' => 'Trazabilidad Central', 'descripcion' => 'Ficha 360 de una NP, OT o NV: fabricación, pallets, despacho y diferencias.',
+        'icono' => 'bi-diagram-3-fill', 'url' => '/modules/trazabilidad/',
+        'claves' => ['trazabilidad_central'],
+        'acciones' => [
+            ['titulo' => 'Buscar NP, OT o NV', 'icono' => 'bi-search', 'url' => '/modules/trazabilidad/'],
+        ],
+    ],
     'etiquetas_sap' => [
         'titulo' => 'Etiquetas SAP', 'descripcion' => 'Reimpresión de etiquetas de lote por lote o pre-ingreso.',
         'icono' => 'bi-qr-code', 'url' => '/modules/etiquetas/',
