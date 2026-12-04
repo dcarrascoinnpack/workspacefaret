@@ -58,7 +58,7 @@ function tcDocumentos(array $nv): array
 ob_start();
 ?>
 
-<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261205">
+<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261206">
 
 <section class="hero admin-hero">
     <div>
@@ -68,10 +68,7 @@ ob_start();
 </section>
 
 <section class="section">
-    <nav class="tc-vistas" aria-label="Vistas de Trazabilidad Central">
-        <a href="/modules/trazabilidad/" aria-current="page"><i class="bi bi-search" aria-hidden="true"></i> Buscar NP / NV</a>
-        <a href="/modules/trazabilidad/tablero/"><i class="bi bi-speedometer2" aria-hidden="true"></i> Tablero</a>
-    </nav>
+    <?= tcVistas('') ?>
 
     <div class="panel admin-panel">
         <form method="get" class="tc-buscador" autocomplete="off">

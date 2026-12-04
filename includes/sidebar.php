@@ -179,6 +179,10 @@
                         <i class="bi bi-speedometer2"></i>
                         Tablero
                     </a>
+                    <a href="/modules/trazabilidad/diferencias/">
+                        <i class="bi bi-exclamation-diamond"></i>
+                        Diferencias
+                    </a>
                 </div>
             <?php endif; ?>
 

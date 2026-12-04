@@ -26,6 +26,12 @@ function tcTablero(array $filtros, string $usuario): array
     return tcLlamar('tablero', array_filter($filtros, static fn($v) => $v !== null && $v !== ''), $usuario);
 }
 
+/** Panel de diferencias (fase 3). Mismo contrato que tcTablero. @return array{ok: bool, datos: ?array, error: ?string} */
+function tcDiferencias(array $filtros, string $usuario): array
+{
+    return tcLlamar('diferencias', array_filter($filtros, static fn($v) => $v !== null && $v !== ''), $usuario);
+}
+
 /** @return array{ok: bool, datos: ?array, error: ?string} */
 function tcLlamar(string $recurso, array $parametros, string $usuario): array
 {
@@ -75,7 +81,7 @@ function tcLlamar(string $recurso, array $parametros, string $usuario): array
             ? ['ok' => true, 'datos' => $datos, 'error' => null]
             : ['ok' => false, 'datos' => null, 'error' => 'El servicio de trazabilidad respondió en un formato inesperado.'];
     }
-    if ($status === 400 || $status === 429 || ($status === 503 && $recurso === 'tablero')) {
+    if ($status === 400 || $status === 429 || ($status === 503 && $recurso !== 'ficha')) {
         // Mensajes de validacion propios de la API (cortos; llegan como cadena JSON por el Accept). Se escapan al mostrarlos.
         $mensaje = json_decode((string) $cuerpo);
         return ['ok' => false, 'datos' => null, 'error' => mb_substr(trim(is_string($mensaje) ? $mensaje : (string) $cuerpo), 0, 200)];

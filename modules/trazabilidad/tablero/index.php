@@ -52,19 +52,11 @@ function tcUrl(array $filtros, array $cambios = []): string
 {
     return '?' . tcE(http_build_query(array_filter(array_merge($filtros, $cambios), static fn($v) => $v !== '' && $v !== null)));
 }
-function tcEnlaceFicha(array $f): string
-{
-    if (in_array($f['estado'], ['Sin leer', 'Ambigua'], true)) {
-        return tcE($f['docNum']);
-    }
-    $tipo = $f['empresa'] === 'FARET' ? 'nv-faret' : 'nv-innpack';
-    return '<a href="/modules/trazabilidad/?' . tcE(http_build_query(['tipo' => $tipo, 'numero' => $f['docNum']])) . '" title="Abrir la ficha 360">' . tcE($f['docNum']) . '</a>';
-}
 
 ob_start();
 ?>
 
-<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261205">
+<link rel="stylesheet" href="/assets/css/formularios/admin-formularios.css?v=20261206">
 
 <section class="hero admin-hero">
     <div>
@@ -74,10 +66,7 @@ ob_start();
 </section>
 
 <section class="section">
-    <nav class="tc-vistas" aria-label="Vistas de Trazabilidad Central">
-        <a href="/modules/trazabilidad/"><i class="bi bi-search" aria-hidden="true"></i> Buscar NP / NV</a>
-        <a href="/modules/trazabilidad/tablero/" aria-current="page"><i class="bi bi-speedometer2" aria-hidden="true"></i> Tablero</a>
-    </nav>
+    <?= tcVistas('tablero') ?>
 
     <div class="panel admin-panel">
         <form method="get" class="tc-filtros" autocomplete="off">
@@ -140,6 +129,17 @@ ob_start();
             <?php if ($d['aviso'] !== null): ?>
                 <div class="admin-alert admin-alert-warning" role="status"><?= tcE($d['aviso']) ?></div>
             <?php endif; ?>
+            <?php $al = $t['alertas'] ?? null; if ($al && array_sum($al) > 0): $base = array_intersect_key($filtros, array_flip(['empresa', 'planta', 'desde', 'hasta', 'estado', 'cliente', 'articulo'])); ?>
+                <p class="tc-chips tc-alertas" aria-label="Diferencias detectadas">
+                    <strong><i class="bi bi-exclamation-diamond" aria-hidden="true"></i> Diferencias:</strong>
+                    <?php foreach (['Alta', 'Media', 'Baja'] as $g): if (($al[$g] ?? 0) > 0): ?>
+                        <a class="tc-chip" href="/modules/trazabilidad/diferencias/<?= tcUrl($base, ['gravedad' => $g]) ?>"><?= tcGravedad($g) ?> <strong><?= tcN($al[$g]) ?></strong></a>
+                    <?php endif; endforeach; ?>
+                    <?php if (($al['FUENTE'] ?? 0) > 0): ?>
+                        <a class="tc-chip" href="/modules/trazabilidad/diferencias/<?= tcUrl($base, ['clase' => 'FUENTE']) ?>">Datos que faltan <strong><?= tcN($al['FUENTE']) ?></strong></a>
+                    <?php endif; ?>
+                </p>
+            <?php endif; ?>
 
             <?php foreach ($t['empresas'] as $e): $innpack = $e['empresa'] === 'INNPACK'; ?>
                 <section class="tc-tramo" aria-labelledby="tc-res-<?= tcE($e['empresa']) ?>">
@@ -200,7 +200,7 @@ ob_start();
                             <tbody>
                             <?php foreach ($visibles as $f): ?>
                                 <tr>
-                                    <td data-label="NV"><span class="tc-empresa"><?= tcE($f['empresa']) ?></span> <?= tcEnlaceFicha($f) ?><br><small class="pr-muted"><?= tcE($f['fecha'] ?? '') ?></small></td>
+                                    <td data-label="NV"><span class="tc-empresa"><?= tcE($f['empresa']) ?></span> <?= tcEnlaceNv($f['empresa'], (int) $f['docNum'], !in_array($f['estado'], ['Sin leer', 'Ambigua'], true) && $f['categoria'] !== 'NV_AMBIGUA') ?><br><small class="pr-muted"><?= tcE($f['fecha'] ?? '') ?></small></td>
                                     <td data-label="Cliente"><?= tcE($f['cliente'] ?? '—') ?><br><small class="pr-muted"><?= tcE($f['clienteCodigo'] ?? '') ?></small></td>
                                     <td data-label="Estado"><?= tcE($f['estado']) ?></td>
                                     <td data-label="Pendiente" class="tc-num"><?= tcN($f['pendiente']) ?></td>

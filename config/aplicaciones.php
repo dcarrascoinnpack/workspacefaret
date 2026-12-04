@@ -47,6 +47,7 @@ return [
         'acciones' => [
             ['titulo' => 'Buscar NP, OT o NV', 'icono' => 'bi-search', 'url' => '/modules/trazabilidad/'],
             ['titulo' => 'Tablero de trazabilidad', 'icono' => 'bi-speedometer2', 'url' => '/modules/trazabilidad/tablero/'],
+            ['titulo' => 'Diferencias y alertas', 'icono' => 'bi-exclamation-diamond', 'url' => '/modules/trazabilidad/diferencias/'],
         ],
     ],
     'etiquetas_sap' => [

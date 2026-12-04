@@ -3627,3 +3627,10 @@
 .tc-paginacion { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; color: var(--muted); }
 .tc-tabla td small { display: inline-block; max-width: 340px; }
 .tc-ficha > .admin-alert, .section > .admin-alert { margin: 12px 0 0; }
+
+/* Trazabilidad Central fase 3 (diferencias): solo tokens, sirve en los dos temas. */
+.tc-campo-check { flex-direction: row; align-items: center; gap: 8px; font-weight: 500; }
+.tc-campo-check input { min-height: auto; width: 18px; height: 18px; padding: 0; accent-color: var(--primary); }
+.tc-alertas { align-items: center; padding: 10px 12px; border: 1px solid var(--warning); border-radius: var(--radius-sm); background: var(--card-soft); }
+.tc-alertas > strong { display: inline-flex; gap: 6px; align-items: center; color: var(--text-strong); }
+.tc-chip .badge { font-size: 12px; }
