@@ -170,6 +170,16 @@
                     <i class="bi bi-diagram-3-fill"></i>
                     Trazabilidad Central
                 </a>
+                <div class="menu-submenu">
+                    <a href="/modules/trazabilidad/">
+                        <i class="bi bi-search"></i>
+                        Buscar NP / NV
+                    </a>
+                    <a href="/modules/trazabilidad/tablero/">
+                        <i class="bi bi-speedometer2"></i>
+                        Tablero
+                    </a>
+                </div>
             <?php endif; ?>
 
             <?php if (appVisible('etiquetas_sap')): ?>

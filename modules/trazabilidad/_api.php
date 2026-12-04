@@ -1,5 +1,5 @@
 <?php
-// Trazabilidad Central - llamada firmada a Formularios.Api (api/trazabilidad/ficha), solo desde el servidor.
+// Trazabilidad Central - llamadas firmadas a Formularios.Api (api/trazabilidad/ficha y /tablero), solo desde el servidor.
 // Firma HMAC-SHA256 con clave PROPIA del modulo (API_TRAZABILIDAD_SIGNING_KEY en config/secrets.php) y un nonce de un
 // solo uso: la API rechaza firmas vencidas o repetidas. La clave nunca llega al navegador.
 if (realpath($_SERVER['SCRIPT_FILENAME'] ?? '') === realpath(__FILE__)) {
@@ -16,6 +16,19 @@ if (is_file($tcSecretos)) {
 /** @return array{ok: bool, datos: ?array, error: ?string} */
 function tcFicha(string $tipo, ?string $empresa, int $numero, string $usuario): array
 {
+    $parametros = ['tipo' => $tipo] + ($empresa !== null ? ['empresa' => $empresa] : []) + ['numero' => (string) $numero];
+    return tcLlamar('ficha', $parametros, $usuario);
+}
+
+/** Tablero (fase 2). $filtros ya validados por la pagina; los vacios no se envian. @return array{ok: bool, datos: ?array, error: ?string} */
+function tcTablero(array $filtros, string $usuario): array
+{
+    return tcLlamar('tablero', array_filter($filtros, static fn($v) => $v !== null && $v !== ''), $usuario);
+}
+
+/** @return array{ok: bool, datos: ?array, error: ?string} */
+function tcLlamar(string $recurso, array $parametros, string $usuario): array
+{
     $clave = defined('API_TRAZABILIDAD_SIGNING_KEY') ? API_TRAZABILIDAD_SIGNING_KEY : '';
     if ($clave === '') {
         return ['ok' => false, 'datos' => null, 'error' => 'Trazabilidad Central aún no está configurada en este servidor.'];
@@ -23,8 +36,7 @@ function tcFicha(string $tipo, ?string $empresa, int $numero, string $usuario): 
 
     // API_FORMULARIOS termina en /api/; la ruta firmada es la que ve la API (sin el directorio virtual).
     $base = preg_replace('#/api/?$#', '', rtrim(defined('API_TRAZABILIDAD_URL') ? API_TRAZABILIDAD_URL : API_FORMULARIOS, '/'));
-    $parametros = ['tipo' => $tipo] + ($empresa !== null ? ['empresa' => $empresa] : []) + ['numero' => (string) $numero];
-    $ruta = '/api/trazabilidad/ficha?' . http_build_query($parametros, '', '&', PHP_QUERY_RFC3986);
+    $ruta = '/api/trazabilidad/' . $recurso . ($parametros ? '?' . http_build_query($parametros, '', '&', PHP_QUERY_RFC3986) : '');
 
     $ts = (string) time();
     $nonce = rtrim(strtr(base64_encode(random_bytes(24)), '+/', '-_'), '=');
@@ -63,7 +75,7 @@ function tcFicha(string $tipo, ?string $empresa, int $numero, string $usuario): 
             ? ['ok' => true, 'datos' => $datos, 'error' => null]
             : ['ok' => false, 'datos' => null, 'error' => 'El servicio de trazabilidad respondió en un formato inesperado.'];
     }
-    if ($status === 400 || $status === 429) {
+    if ($status === 400 || $status === 429 || ($status === 503 && $recurso === 'tablero')) {
         // Mensajes de validacion propios de la API (cortos; llegan como cadena JSON por el Accept). Se escapan al mostrarlos.
         $mensaje = json_decode((string) $cuerpo);
         return ['ok' => false, 'datos' => null, 'error' => mb_substr(trim(is_string($mensaje) ? $mensaje : (string) $cuerpo), 0, 200)];

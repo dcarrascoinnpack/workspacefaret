@@ -3612,3 +3612,18 @@
 .tc-ficha .admin-alert { margin: 0; font-weight: 500; }
 .tc-ficha .admin-alert-warning { background: var(--card-soft); border: 1px solid var(--warning); color: var(--text); }
 .tc-ficha a { color: var(--primary-text); }
+
+/* Trazabilidad Central fase 2 (tablero): solo tokens, sirve en los dos temas. */
+.tc-vistas { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tc-vistas a { display: inline-flex; align-items: center; gap: 6px; padding: 8px 14px; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--card-soft); color: var(--text); text-decoration: none; font-weight: 600; }
+.tc-vistas a[aria-current="page"] { border-color: var(--primary); color: var(--primary-text); background: var(--card); }
+.tc-filtros { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 12px; align-items: end; }
+.tc-acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.tc-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 0; }
+.tc-chip { display: inline-flex; gap: 6px; align-items: center; padding: 4px 10px; border: 1px solid var(--border); border-radius: 99px; background: var(--card-soft); color: var(--text); text-decoration: none; font-size: 13px; }
+.tc-chip strong { font-variant-numeric: tabular-nums; color: var(--text-strong); }
+.tc-chip:hover, .tc-chip-activo { border-color: var(--primary); color: var(--primary-text); }
+.tc-negativo { color: var(--danger-text, var(--text-strong)); font-weight: 600; }
+.tc-paginacion { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: flex-end; margin-top: 12px; color: var(--muted); }
+.tc-tabla td small { display: inline-block; max-width: 340px; }
+.tc-ficha > .admin-alert, .section > .admin-alert { margin: 12px 0 0; }

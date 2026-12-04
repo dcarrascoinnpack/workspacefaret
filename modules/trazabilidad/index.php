@@ -2,6 +2,7 @@
 require_once $_SERVER['DOCUMENT_ROOT'] . '/includes/auth.php';
 requireModuleAccess('trazabilidad_central');
 require_once __DIR__ . '/_api.php';
+require_once __DIR__ . '/_ui.php';
 
 // Trazabilidad Central, fase 1: buscador por NP/OT o NV y ficha 360. Solo lectura; los datos los arma Formularios.Api.
 const TC_TIPOS = [
@@ -9,14 +10,6 @@ const TC_TIPOS = [
     'nv-faret' => ['NV FARET', 'nv', 'FARET'],
     'nv-innpack' => ['NV INNPACK', 'nv', 'INNPACK'],
 ];
-const TC_CATEGORIAS = [
-    'CUADRA' => 'Cuadra', 'STOCK_PROBABLE' => 'Stock probable en planta', 'SIN_DESPACHO' => 'Sin despachos aún',
-    'DIF_MENOR' => 'Diferencia menor', 'FACTOR_PENDIENTE' => 'Conversión por confirmar',
-    'SALDO_MAYOR_QUE_PENDIENTE' => 'Saldo mayor que lo pendiente', 'CERRADA_CON_SALDO' => 'NV cerrada con saldo',
-    'SOBRE_DESPACHO' => 'Despacho mayor que lo paletizado', 'SIN_PALLETS' => 'Sin pallets registrados', 'SIN_DATOS_SAP' => 'Sin datos de SAP',
-    'SIN_DATOS_PALETIZADO' => 'Paletizado no disponible', 'PALLETS_SIN_CANTIDAD' => 'Pallets sin cantidad', 'FUERA_DE_ALCANCE' => 'Venta dentro del grupo',
-];
-
 $tipo = array_key_exists($_GET['tipo'] ?? '', TC_TIPOS) ? $_GET['tipo'] : 'np';
 $numeroTexto = trim((string) ($_GET['numero'] ?? ''));
 $ficha = null;
@@ -34,26 +27,9 @@ if ($numeroTexto !== '') {
     }
 }
 
-function tcE($v): string { return htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8'); }
-function tcN($v): string { return $v === null ? '—' : number_format((float) $v, 0, ',', '.'); }
-function tcTag(string $tipo, string $texto = ''): string
-{
-    $clases = ['real' => 'Real', 'doc' => 'Documental', 'est' => 'Estimado', 'nd' => 'No disponible'];
-    return '<span class="tc-tag tc-' . $tipo . '">' . tcE($texto !== '' ? $texto : $clases[$tipo]) . '</span>';
-}
-function tcConfianza(string $c): string
-{
-    $clase = ['Alta' => 'badge-success', 'Media' => 'badge-warning', 'Baja' => 'badge-danger'][$c] ?? null;
-    return $clase ? '<span class="badge ' . $clase . '">Confianza ' . tcE(mb_strtolower($c)) . '</span>' : tcTag('nd');
-}
 function tcLink(string $tipo, $numero, string $texto): string
 {
     return '<a href="?' . tcE(http_build_query(['tipo' => $tipo, 'numero' => $numero])) . '">' . tcE($texto) . '</a>';
-}
-function tcPaso(string $titulo, ?string $valor, string $tag, string $nota = ''): string
-{
-    return '<div class="tc-paso"><span class="tc-paso-titulo">' . tcE($titulo) . '</span><strong>' . ($valor === null ? '—' : tcE($valor)) . '</strong>'
-        . $tag . ($nota !== '' ? '<small>' . tcE($nota) . '</small>' : '') . '</div>';
 }
 function tcLineas(array $nv): string
 {
@@ -92,6 +68,11 @@ ob_start();
 </section>
 
 <section class="section">
+    <nav class="tc-vistas" aria-label="Vistas de Trazabilidad Central">
+        <a href="/modules/trazabilidad/" aria-current="page"><i class="bi bi-search" aria-hidden="true"></i> Buscar NP / NV</a>
+        <a href="/modules/trazabilidad/tablero/"><i class="bi bi-speedometer2" aria-hidden="true"></i> Tablero</a>
+    </nav>
+
     <div class="panel admin-panel">
         <form method="get" class="tc-buscador" autocomplete="off">
             <label class="tc-campo">

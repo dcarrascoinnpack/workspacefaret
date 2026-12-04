@@ -41,11 +41,12 @@ return [
         ],
     ],
     'trazabilidad_central' => [
-        'titulo' => 'Trazabilidad Central', 'descripcion' => 'Ficha 360 de una NP, OT o NV: fabricación, pallets, despacho y diferencias.',
+        'titulo' => 'Trazabilidad Central', 'descripcion' => 'Ficha 360 de una NP, OT o NV y tablero de stock estimado, despacho y diferencias.',
         'icono' => 'bi-diagram-3-fill', 'url' => '/modules/trazabilidad/',
         'claves' => ['trazabilidad_central'],
         'acciones' => [
             ['titulo' => 'Buscar NP, OT o NV', 'icono' => 'bi-search', 'url' => '/modules/trazabilidad/'],
+            ['titulo' => 'Tablero de trazabilidad', 'icono' => 'bi-speedometer2', 'url' => '/modules/trazabilidad/tablero/'],
         ],
     ],
     'etiquetas_sap' => [
