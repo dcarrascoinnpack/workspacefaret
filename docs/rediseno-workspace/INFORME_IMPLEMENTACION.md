@@ -201,3 +201,17 @@ cd "C:\Users\dcarrasco\Desktop\Proyectos\workspacefaret\docs\rediseno-workspace\
 ```
 
 **Después de publicar:** aceptación operacional (sección anterior) y decisiones de TI pendientes: destino de `datos`/`exportaciones`/`reportes`, permiso de solo consulta para Guardias, integración Git de apisapfaret.
+
+## Publicación 2026-12-04 (cerrada)
+
+Autorizada por el usuario y ejecutada con `desplegar_web_70.ps1`, en orden:
+
+| Etapa | Revisión previa | Archivos | Pruebas HTTPS | Respaldo en .70 |
+|---|---|---|---|---|
+| `1_seguridad` | 0 problemas | 5, hash verificado | 10/10 OK | `_backup_deploy_1_seguridad_20261204_073807` |
+| `2_rediseno` | 0 problemas | 13, hash verificado | 10/10 OK | `_backup_deploy_2_rediseno_20261204_073827` |
+
+- Sin errores PHP en páginas públicas; el login sirve el panel lateral (`auth-split`).
+- Validación con sesión real y aprobación final: usuario, 2026-12-04. Actualización cerrada.
+- Reversión: comandos de la sección anterior con esas carpetas (primero 2, luego 1).
+- Siguen pendientes las decisiones de TI indicadas arriba.
